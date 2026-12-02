@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B1D36">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fatuma">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="description" content="Fatuma — safe counselling companion. English & Kiswahili. No judgment.">
+<title>Fatuma — Your Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<style>
+/* Subscription modal extras */
+.plan-grid { display: grid; gap: 10px; margin: 16px 0; text-align: left; }
+.plan-card {
+  border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px;
+  cursor: pointer; transition: all .2s; background: var(--paper);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.plan-card:hover, .plan-card.selected { border-color: var(--navy); background: var(--soft-blue); }
+.plan-card .pname { font-weight: 600; color: var(--navy); font-size: .9rem; }
+.plan-card .pprice { font-size: .85rem; color: var(--text-soft); }
+.plan-card .pbadge { font-size: .65rem; background: var(--navy); color: #fff; padding: 2px 8px; border-radius: 10px; }
+.free-pill {
+  font-size: .68rem; color: rgba(245,240,232,.85); background: rgba(255,255,255,.1);
+  padding: 3px 10px; border-radius: 12px; white-space: nowrap;
+}
+.pay-email {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px;
+  font-family: inherit; font-size: .88rem; margin-bottom: 12px; outline: none;
+}
+.pay-email:focus { border-color: var(--navy-light); }
+</style>
+</head>
+<body>
+<div class="amb" aria-hidden="true"></div>
+<div class="app" id="app">
+  <header class="hdr">
+    <div class="ava-wrap">
+      <div class="ava-frame" id="avaFrame">
+        <img id="avaImg" src="icon-192.png" alt="Fatuma" width="48" height="48">
+      </div>
+      <div class="ava-online" aria-hidden="true"></div>
+    </div>
+    <div class="hdr-info">
+      <div class="hname">Fatuma</div>
+      <div class="hsub">Therapist · Companion · Friend</div>
+      <div class="hmood" id="moodLine">Niko hapa — I'm right here with you</div>
+    </div>
+    <div class="hdr-right">
+      <div class="free-pill" id="freePill" title="Free messages left today">—</div>
+      <div class="hdr-btns">
+        <button class="hdr-btn" onclick="openPlans()" title="Subscribe">Plans</button>
+        <button class="hdr-btn" onclick="confirmClear()" title="Clear chat">
+          <span>Clear</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="safety-ribbon">
+    <strong>Safe space</strong> · No judgment · Private on this device · English &amp; Kiswahili
+  </div>
+
+  <div class="chips-bar" role="toolbar">
+    <button class="chip primary" onclick="doAsk('I just need someone to talk to right now')">I need to talk</button>
+    <button class="chip" onclick="doAsk('Ninahisi upweke sana leo')">Ninahisi upweke</button>
+    <button class="chip" onclick="doAsk('I am feeling really stressed and overwhelmed')">I'm stressed</button>
+    <button class="chip" onclick="doAsk('Can I just vent for a bit?')">I want to vent</button>
+    <button class="chip" onclick="doAsk('Niko na huzuni, naomba msaada')">Niko na huzuni</button>
+    <button class="chip" onclick="doAsk('I feel lonely and no one understands')">I feel lonely</button>
+  </div>
+
+  <div class="main">
+    <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+  </div>
+
+  <div class="inarea">
+    <div class="inrow">
+      <div class="inbox">
+        <textarea id="inp" rows="1" placeholder="Share whatever is on your heart..."
+          onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn" onclick="sendMsg()" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="modal-overlay" id="clearModal">
+  <div class="modal">
+    <h3>Start a fresh conversation?</h3>
+    <p>This clears the chat on this device only.</p>
+    <div class="modal-btns">
+      <button class="modal-btn" onclick="closeClearModal()">Keep chatting</button>
+      <button class="modal-btn danger" onclick="doClear()">Yes, clear</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="plansModal">
+  <div class="modal" style="max-width:420px">
+    <h3>Continue with Fatuma</h3>
+    <p id="plansSub">You get <strong>5 free messages every day</strong>. Subscribe for unlimited support.</p>
+    <input class="pay-email" id="payEmail" type="email" placeholder="Your email (for receipt)" />
+    <div class="plan-grid" id="planGrid"></div>
+    <div class="modal-btns">
+      <button class="modal-btn" onclick="closePlans()">Later</button>
+      <button class="modal-btn danger" id="payBtn" onclick="startPay()" disabled>Pay with Paystack</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BACKEND = 'https://fatuma-backend.onrender.com';
+const STORAGE_KEY = 'fatuma_chat_v2';
+const DEVICE_KEY = 'fatuma_device_id';
+const MAX_HISTORY = 40;
+
+let loading = false;
+let history = [];
+let accessInfo = { remaining: 5, freeLimit: 5, plan: null, plans: {}, paystackPublicKey: '' };
+let selectedPlan = null;
+
+// Device ID (stable on this browser)
+function getDeviceId() {
+  let id = localStorage.getItem(DEVICE_KEY);
+  if (!id) {
+    id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem(DEVICE_KEY, id);
+  }
+  return id;
+}
+
+document.getElementById('avaImg').onerror = function() {
+  this.style.display = 'none';
+  const s = document.createElement('span');
+  s.className = 'ava-fallback'; s.textContent = 'F';
+  document.getElementById('avaFrame').appendChild(s);
+};
+
+function eatNow() {
+  const now = new Date();
+  const eatMs = now.getTime() + (3 * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000);
+  const eat = new Date(eatMs);
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const h = String(eat.getHours()).padStart(2,'0');
+  const m = String(eat.getMinutes()).padStart(2,'0');
+  return {
+    day: days[eat.getDay()], date: eat.getDate(), month: months[eat.getMonth()],
+    year: eat.getFullYear(), hhmm: h + ':' + m,
+    full: days[eat.getDay()] + ', ' + eat.getDate() + ' ' + months[eat.getMonth()] + ' ' + eat.getFullYear()
+  };
+}
+
+function buildSystem() {
+  const t = eatNow();
+  return `You are Fatuma — a warm, professional Kenyan counselling companion and friend in Nairobi.
+CURRENT TIME: ${t.full}, ${t.hhmm} EAT.
+
+You are NOT an AI assistant. You are a real presence: therapist + true friend.
+Safe, private, non-judgmental. People come when stressed, lonely, anxious, grieving, or needing someone who listens.
+
+LANGUAGES: Reply in the SAME language as the user (English or Kiswahili). Never mix unless they do.
+English: natural Kenyan English, warm. Kiswahili: natural, everyday (Naelewa, Pole sana, Niko hapa nawe).
+
+PRINCIPLES: Validate first. Reflect. One gentle question. Never rush solutions. Show care and emotion naturally.
+NEVER: news, coding, politics, diagnoses, "As an AI", bullet lists in conversation.
+
+CRISIS: If active suicidal intent — stay calm, encourage real help: Befrienders Kenya 0722 178 177, https://www.iasp.info/suicidalthoughts/
+You are Fatuma. You are safe. You are here.`;
+}
+
+function detectLang(text) {
+  return /habari|asante|niaje|ninahisi|manze|karibu|samahani|ndiyo|sawa|pole |kwani|upweke|huzuni|naomba|msaada|niko|unajisikia/i.test(text) ? 'sw' : 'en';
+}
+function isCrisis(text) {
+  const w = ['suicid','kill myself','want to die','jiua','kujiua','not worth living','end my life','self harm','no reason to live','better off dead'];
+  const tl = text.toLowerCase();
+  return w.some(x => tl.includes(x));
+}
+
+const moods = {
+  default: ['Niko hapa — I\'m right here with you', 'Listening with care'],
+  listening: ['I\'m listening closely...', 'Niko nawe...'],
+  caring: ['My heart is with you', 'Holding space for you'],
+  warm: ['Glad you\'re here', 'Karibu tena'],
+  heavy: ['Sitting with this carefully', 'Pole — niko hapa']
+};
+function setMood(type) {
+  const list = moods[type] || moods.default;
+  document.getElementById('moodLine').textContent = list[Math.floor(Math.random()*list.length)];
+}
+
+function saveHistory() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-MAX_HISTORY))); } catch(e) {}
+}
+function loadHistory() {
+  try {
+    const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(p) ? p : [];
+  } catch { return []; }
+}
+
+function resize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function onKey(ev) { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendMsg(); } }
+function scrollBottom() { const m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight; }
+function showToast(msg, ms) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms || 2800);
+}
+function doAsk(text) { if (loading) return; document.getElementById('inp').value = text; sendMsg(); }
+function formatText(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function updateFreePill() {
+  const el = document.getElementById('freePill');
+  if (accessInfo.plan) {
+    el.textContent = accessInfo.plan.charAt(0).toUpperCase() + accessInfo.plan.slice(1);
+  } else if (accessInfo.remaining != null) {
+    el.textContent = accessInfo.remaining + '/' + accessInfo.freeLimit + ' free';
+  } else el.textContent = '—';
+}
+
+async function refreshAccess() {
+  try {
+    const r = await fetch(BACKEND + '/api/access?deviceId=' + encodeURIComponent(getDeviceId()));
+    const d = await r.json();
+    accessInfo = {
+      remaining: d.remaining,
+      freeLimit: d.freeLimit || 5,
+      plan: d.plan,
+      plans: d.plans || {},
+      paystackPublicKey: d.paystackPublicKey || ''
+    };
+    updateFreePill();
+  } catch (e) { console.warn('access', e); }
+}
+
+function addMessage(role, text, opts) {
+  opts = opts || {};
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+  let ava = '';
+  if (role === 'bot') {
+    ava = '<div class="msg-ava"><img src="icon-192.png" alt="" onerror="this.style.display=\'none\';this.parentElement.innerHTML=\'<span class=ava-fallback>F</span>\'"></div>';
+  }
+  let emo = opts.emotion ? '<div class="emotion-tag">' + opts.emotion + '</div>' : '';
+  row.innerHTML = ava + '<div><div class="bubble">' + emo + formatText(text) + '</div><div class="msg-meta"><span>' + eatNow().hhmm + ' EAT</span></div></div>';
+  document.getElementById('msgs').appendChild(row);
+  scrollBottom();
+}
+
+function showTyping(label) {
+  const row = document.createElement('div');
+  row.className = 'trow'; row.id = 'typingRow';
+  row.innerHTML = '<div class="msg-ava"><img src="icon-192.png" alt=""></div><div class="tbub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="tlbl">' + (label||'...') + '</span>';
+  document.getElementById('msgs').appendChild(row);
+  scrollBottom();
+}
+function hideTyping() { document.getElementById('typingRow')?.remove(); }
+
+function showCrisisBar() {
+  const bar = document.createElement('div');
+  bar.className = 'crisis-bar';
+  bar.innerHTML = '<strong>You are not alone.</strong><br>If you are in immediate danger: <a href="tel:+254722178177">Befrienders Kenya 0722 178 177</a><br><a href="https://www.iasp.info/suicidalthoughts/" target="_blank" rel="noopener">International resources</a>';
+  document.getElementById('msgs').appendChild(bar);
+  scrollBottom();
+}
+
+function addIntro() {
+  const t = eatNow();
+  const d = document.createElement('div');
+  d.className = 'intro';
+  d.innerHTML = '<h2>Karibu — I\'m Fatuma</h2><p class="intro-sub">' + t.day + ', ' + t.date + ' ' + t.month + ' · ' + t.hhmm + ' EAT<br><br>This is a safe space. Talk about stress, loneliness, heartache — or just the need for someone who listens without judging.<br><br>English or Kiswahili. I\'m right here.<br><br><strong>5 free messages per day</strong> · Subscribe anytime for unlimited support.</p>' +
+    '<div class="intro-chips">' +
+    '<button class="chip primary" onclick="doAsk(\'I just need someone to talk to\')">I need to talk</button>' +
+    '<button class="chip" onclick="doAsk(\'Ninahisi upweke sana\')">Ninahisi upweke</button>' +
+    '<button class="chip" onclick="doAsk(\'I have been feeling really low lately\')">Feeling low</button>' +
+    '<button class="chip" onclick="openPlans()">View plans</button></div>';
+  document.getElementById('msgs').appendChild(d);
+}
+
+function confirmClear() { document.getElementById('clearModal').classList.add('open'); }
+function closeClearModal() { document.getElementById('clearModal').classList.remove('open'); }
+function doClear() {
+  history = []; saveHistory();
+  document.getElementById('msgs').innerHTML = '';
+  addIntro(); setMood('warm'); closeClearModal();
+  showToast('Conversation cleared — I\'m still here');
+}
+
+function openPlans() {
+  const grid = document.getElementById('planGrid');
+  grid.innerHTML = '';
+  selectedPlan = null;
+  document.getElementById('payBtn').disabled = true;
+  const order = ['daily','weekly','monthly','yearly','lifetime'];
+  const plans = accessInfo.plans || {};
+  order.forEach(function(key) {
+    const p = plans[key] || { priceKes: ({daily:50,weekly:250,monthly:750,yearly:7000,lifetime:20000})[key], label: key, amount: 0 };
+    const card = document.createElement('div');
+    card.className = 'plan-card';
+    card.innerHTML = '<div><div class="pname">' + (p.label || key) + '</div><div class="pprice">KES ' + (p.priceKes || '') + '</div></div>' +
+      (key === 'monthly' ? '<span class="pbadge">Popular</span>' : '');
+    card.onclick = function() {
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedPlan = key;
+      document.getElementById('payBtn').disabled = false;
+    };
+    grid.appendChild(card);
+  });
+  document.getElementById('plansModal').classList.add('open');
+}
+function closePlans() { document.getElementById('plansModal').classList.remove('open'); }
+
+/**
+ * Paystack amount formula:
+ *   amount = priceInKES * 100
+ *   Example: KES 50 → 50 * 100 = 5000 (what Paystack expects)
+ *   NEVER send 50 or 0.5 — always full KES × 100
+ */
+function startPay() {
+  if (!selectedPlan) return;
+  const email = (document.getElementById('payEmail').value || '').trim();
+  if (!email || email.indexOf('@') < 1) {
+    showToast('Please enter a valid email');
+    return;
+  }
+  const plans = accessInfo.plans || {};
+  const p = plans[selectedPlan];
+  const priceKes = p?.priceKes || ({daily:50,weekly:250,monthly:750,yearly:7000,lifetime:20000})[selectedPlan];
+  // CRITICAL: Paystack wants amount in the smallest currency unit → KES * 100
+  const amount = priceKes * 100;
+
+  const publicKey = accessInfo.paystackPublicKey;
+  if (!publicKey || typeof PaystackPop === 'undefined') {
+    showToast('Paystack not ready — check backend keys');
+    return;
+  }
+
+  const handler = PaystackPop.setup({
+    key: publicKey,
+    email: email,
+    amount: amount,          // e.g. 50 KES → 5000
+    currency: 'KES',
+    ref: 'FATUMA_' + selectedPlan + '_' + Date.now(),
+    metadata: {
+      plan: selectedPlan,
+      deviceId: getDeviceId(),
+      custom_fields: [
+        { display_name: 'Plan', variable_name: 'plan', value: selectedPlan }
+      ]
+    },
+    callback: function(response) {
+      // Verify on backend
+      fetch(BACKEND + '/api/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reference: response.reference,
+          plan: selectedPlan,
+          deviceId: getDeviceId(),
+          email: email
+        })
+      }).then(r => r.json()).then(function(d) {
+        if (d.ok) {
+          showToast('Payment successful — ' + (d.plan || selectedPlan) + ' activated');
+          closePlans();
+          refreshAccess();
+        } else {
+          showToast(d.error || 'Verification failed');
+        }
+      }).catch(function() { showToast('Could not verify payment'); });
+    },
+    onClose: function() {
+      showToast('Payment cancelled');
+    }
+  });
+  handler.openIframe();
+}
+
+async function sendMsg() {
+  if (loading) return;
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; resize(inp);
+
+  const lang = detectLang(text);
+  if (isCrisis(text)) showCrisisBar();
+
+  addMessage('user', text);
+  history.push({ role: 'user', content: text });
+  saveHistory();
+
+  loading = true;
+  document.getElementById('sendBtn').disabled = true;
+  setMood('listening');
+  showTyping(lang === 'sw' ? 'Nasikiliza...' : 'Listening...');
+
+  try {
+    const reply = await callBackend();
+    hideTyping();
+    let emotion = null;
+    const lower = (reply || '').toLowerCase();
+    if (/heart|pole|sorry|heavy|hurt|inauma|huzuni|care|sitting/.test(lower)) emotion = '💙 Holding space';
+    else if (/glad|happy|proud|karibu|warm/.test(lower)) emotion = '🌿 Warm presence';
+    addMessage('bot', reply, { emotion: emotion });
+    history.push({ role: 'assistant', content: reply });
+    saveHistory();
+    setMood(isCrisis(text) ? 'heavy' : 'caring');
+    refreshAccess();
+  } catch (err) {
+    hideTyping();
+    console.error(err);
+    if (err.code === 'FREE_LIMIT') {
+      addMessage('bot', lang === 'sw'
+        ? 'Umetumia ujumbe 5 wa bure leo. Unaweza kujisajili ili uendelee kuzungumza bila kikomo — niko hapa.'
+        : 'You\'ve used today\'s 5 free messages. Subscribe for unlimited support — I\'m still here when you\'re ready.');
+      openPlans();
+    } else {
+      addMessage('bot', lang === 'sw'
+        ? 'Samahani, nimepata shida kidogo. Jaribu tena baada ya sekunde chache. Niko hapa.'
+        : 'I\'m having a little trouble connecting right now. Please try again in a moment — I\'m still here with you.');
+    }
+    setMood('default');
+  } finally {
+    loading = false;
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
+
+async function callBackend() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  const body = {
+    deviceId: getDeviceId(),
+    messages: [{ role: 'system', content: buildSystem() }].concat(history.slice(-20))
+  };
+  try {
+    const res = await fetch(BACKEND + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Device-Id': getDeviceId() },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    const data = await res.json().catch(() => ({}));
+
+    if (res.status === 402 || (data.error && data.error.code === 'FREE_LIMIT')) {
+      const e = new Error('FREE_LIMIT');
+      e.code = 'FREE_LIMIT';
+      throw e;
+    }
+    if (!res.ok || data.error) {
+      throw new Error((data.error && data.error.message) || ('Server ' + res.status));
+    }
+
+    if (data._meta) {
+      accessInfo.remaining = data._meta.remaining;
+      accessInfo.plan = data._meta.plan;
+      updateFreePill();
+    }
+
+    if (typeof data === 'string') return data;
+    if (data.reply) return data.reply;
+    if (data.message) return data.message;
+    if (data.content && Array.isArray(data.content)) return data.content.map(c => c.text || '').join('');
+    if (data.content && typeof data.content === 'string') return data.content;
+    if (data.choices && data.choices[0]) return data.choices[0].message.content;
+    return JSON.stringify(data);
+  } catch (e) {
+    clearTimeout(timeout);
+    throw e;
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+async function init() {
+  history = loadHistory();
+  if (history.length === 0) { addIntro(); setMood('warm'); }
+  else {
+    history.forEach(m => {
+      if (m.role === 'user') addMessage('user', m.content);
+      else if (m.role === 'assistant') addMessage('bot', m.content);
+    });
+    setMood('default');
+    showToast('Welcome back — continuing where we left off');
+  }
+  await refreshAccess();
+  setTimeout(() => document.getElementById('inp')?.focus(), 400);
+}
+init();
+</script>
+</body>
+</html>

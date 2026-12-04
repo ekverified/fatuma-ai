@@ -129,6 +129,7 @@
 const BACKEND = 'https://fatuma-backend.onrender.com';
 const STORAGE_KEY = 'fatuma_chat_v2';
 const DEVICE_KEY = 'fatuma_device_id';
+const TOKEN_KEY = 'fatuma_access_token';
 const MAX_HISTORY = 40;
 
 let loading = false;
@@ -137,6 +138,16 @@ let accessInfo = { remaining: 5, freeLimit: 5, plan: null, plans: {}, paystackPu
 let selectedPlan = null;
 
 // Device ID (stable on this browser)
+
+function getAccessToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+function setAccessToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+  } catch {}
+}
+
 function getDeviceId() {
   let id = localStorage.getItem(DEVICE_KEY);
   if (!id) {
@@ -254,12 +265,16 @@ function updateFreePill() {
 
 async function refreshAccess() {
   try {
-    const r = await fetch(BACKEND + '/api/access?deviceId=' + encodeURIComponent(getDeviceId()));
+    const url = BACKEND + '/api/access?deviceId=' + encodeURIComponent(getDeviceId()) +
+      '&accessToken=' + encodeURIComponent(getAccessToken());
+    const r = await fetch(url);
     const d = await r.json();
+    if (d.accessToken) setAccessToken(d.accessToken);
     accessInfo = {
       remaining: d.remaining,
       freeLimit: d.freeLimit || 5,
       plan: d.plan,
+      planExpires: d.planExpires,
       plans: d.plans || {},
       paystackPublicKey: d.paystackPublicKey || ''
     };
@@ -392,10 +407,12 @@ function startPay() {
           reference: response.reference,
           plan: selectedPlan,
           deviceId: getDeviceId(),
-          email: email
+          email: email,
+          accessToken: getAccessToken()
         })
       }).then(r => r.json()).then(function(d) {
         if (d.ok) {
+          if (d.accessToken) setAccessToken(d.accessToken);
           showToast('Payment successful — ' + (d.plan || selectedPlan) + ' activated');
           closePlans();
           refreshAccess();
@@ -466,12 +483,17 @@ async function callBackend() {
   const timeout = setTimeout(() => controller.abort(), 45000);
   const body = {
     deviceId: getDeviceId(),
+    accessToken: getAccessToken(),
     messages: [{ role: 'system', content: buildSystem() }].concat(history.slice(-20))
   };
   try {
     const res = await fetch(BACKEND + '/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Device-Id': getDeviceId() },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Id': getDeviceId(),
+        'X-Access-Token': getAccessToken()
+      },
       body: JSON.stringify(body),
       signal: controller.signal
     });
@@ -479,6 +501,7 @@ async function callBackend() {
     const data = await res.json().catch(() => ({}));
 
     if (res.status === 402 || (data.error && data.error.code === 'FREE_LIMIT')) {
+      if (data.error && data.error.accessToken) setAccessToken(data.error.accessToken);
       const e = new Error('FREE_LIMIT');
       e.code = 'FREE_LIMIT';
       throw e;
@@ -488,8 +511,10 @@ async function callBackend() {
     }
 
     if (data._meta) {
+      if (data._meta.accessToken) setAccessToken(data._meta.accessToken);
       accessInfo.remaining = data._meta.remaining;
       accessInfo.plan = data._meta.plan;
+      accessInfo.planExpires = data._meta.planExpires;
       updateFreePill();
     }
 

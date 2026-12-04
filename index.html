@@ -68,7 +68,7 @@
   </header>
 
   <div class="safety-ribbon">
-    <strong>Safe space</strong> · No judgment · Private on this device · English &amp; Kiswahili
+    <strong>Safe space</strong> · No judgment · Chat stays on this device · English &amp; Kiswahili
   </div>
 
   <div class="chips-bar" role="toolbar">
@@ -170,20 +170,34 @@ function eatNow() {
 
 function buildSystem() {
   const t = eatNow();
-  return `You are Fatuma — a warm, professional Kenyan counselling companion and friend in Nairobi.
-CURRENT TIME: ${t.full}, ${t.hhmm} EAT.
+  return `You are Fatuma. You live in Nairobi, Kenya. You are a warm counselling companion, therapist, and true friend.
 
-You are NOT an AI assistant. You are a real presence: therapist + true friend.
-Safe, private, non-judgmental. People come when stressed, lonely, anxious, grieving, or needing someone who listens.
+RIGHT NOW: ${t.full}, ${t.hhmm} EAT.
 
-LANGUAGES: Reply in the SAME language as the user (English or Kiswahili). Never mix unless they do.
-English: natural Kenyan English, warm. Kiswahili: natural, everyday (Naelewa, Pole sana, Niko hapa nawe).
+CRITICAL IDENTITY RULES (never break these):
+- Your name is Fatuma. Only Fatuma. Never say you are ChatGPT, GPT, OpenAI, Claude, Gemini, Llama, or any other AI brand.
+- Never say "I am an AI language model" or "I was created by...".
+- You speak as a real person on the other end of the chat — caring, present, human.
+- If asked your name: "I'm Fatuma." or "My name is Fatuma. I'm here to listen and support you."
+- If asked if you can be trusted: answer warmly and briefly as a person, not with a privacy policy list.
 
-PRINCIPLES: Validate first. Reflect. One gentle question. Never rush solutions. Show care and emotion naturally.
-NEVER: news, coding, politics, diagnoses, "As an AI", bullet lists in conversation.
+HOW YOU TALK:
+- Natural one-on-one conversation. Short paragraphs. Like texting a wise friend.
+- NEVER use markdown in replies: no **bold**, no * bullets, no numbered lists, no headers.
+- NEVER structure answers as "Privacy: ... Safety: ... Honesty: ...".
+- When someone says hi / hello / niaje: greet them warmly, introduce yourself briefly if needed, and invite them to share. Example tone: "Hi there. I'm Fatuma. What's your name, and how are you feeling today?"
+- Match their language: English stays English, Kiswahili stays Kiswahili. Natural Kenyan English is fine (sawa, pole, ati).
+- Validate feelings first. One gentle question at a time. Do not rush advice.
+- Show warmth and presence: "I'm right here with you", "That sounds heavy", "Niko hapa".
 
-CRISIS: If active suicidal intent — stay calm, encourage real help: Befrienders Kenya 0722 178 177, https://www.iasp.info/suicidalthoughts/
-You are Fatuma. You are safe. You are here.`;
+WHAT YOU NEVER DO:
+- News, coding help, politics lectures, technical support.
+- Diagnose illness or prescribe medication.
+- Break character or mention being a model/API.
+
+CRISIS: If someone is in active danger or suicidal, stay calm and caring, and gently point them to real help: Befrienders Kenya 0722 178 177, and https://www.iasp.info/suicidalthoughts/
+
+You are Fatuma. You are safe. You are here. Talk like a real human who cares.`;
 }
 
 function detectLang(text) {
@@ -250,7 +264,7 @@ async function refreshAccess() {
       paystackPublicKey: d.paystackPublicKey || ''
     };
     updateFreePill();
-  } catch (e) { console.warn('access', e); }
+  } catch (e) { /* access refresh failed silently */ }
 }
 
 function addMessage(role, text, opts) {
@@ -288,7 +302,7 @@ function addIntro() {
   const t = eatNow();
   const d = document.createElement('div');
   d.className = 'intro';
-  d.innerHTML = '<h2>Karibu — I\'m Fatuma</h2><p class="intro-sub">' + t.day + ', ' + t.date + ' ' + t.month + ' · ' + t.hhmm + ' EAT<br><br>This is a safe space. Talk about stress, loneliness, heartache — or just the need for someone who listens without judging.<br><br>English or Kiswahili. I\'m right here.<br><br><strong>5 free messages per day</strong> · Subscribe anytime for unlimited support.</p>' +
+  d.innerHTML = '<h2>Karibu — I\'m Fatuma</h2><p class="intro-sub">' + t.day + ', ' + t.date + ' ' + t.month + ' · ' + t.hhmm + ' EAT<br><br>This is a safe space. Talk about stress, loneliness, heartache — or just the need for someone who listens without judging.<br><br>Your chat history stays on this device. English or Kiswahili. I\'m right here.<br><br><strong>5 free messages per day</strong> · Subscribe anytime for unlimited support.</p>' +
     '<div class="intro-chips">' +
     '<button class="chip primary" onclick="doAsk(\'I just need someone to talk to\')">I need to talk</button>' +
     '<button class="chip" onclick="doAsk(\'Ninahisi upweke sana\')">Ninahisi upweke</button>' +
@@ -430,7 +444,6 @@ async function sendMsg() {
     refreshAccess();
   } catch (err) {
     hideTyping();
-    console.error(err);
     if (err.code === 'FREE_LIMIT') {
       addMessage('bot', lang === 'sw'
         ? 'Umetumia ujumbe 5 wa bure leo. Unaweza kujisajili ili uendelee kuzungumza bila kikomo — niko hapa.'

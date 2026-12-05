@@ -1,9 +1,7 @@
-# Fatuma AI — Counselling Companion
+# Fatuma PWA — Counselling Companion
 
-Pure therapist + companion. English & Kiswahili. 5 free messages/day + Paystack subscriptions.
+Installable companion app. English + Kiswahili.
 
-Backend: `https://fatuma-backend.onrender.com`
+Features: chat, 6 msgs / 6 hours, Paystack plans, promo codes, install banner, crisis help, light optional email link.
 
-## Deploy
-
-Push this folder to the `fatuma-ai` GitHub repo and redeploy on Render (static site) or any static host.
+Backend: configure `BACKEND` in index.html if needed.

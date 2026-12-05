@@ -11,35 +11,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<meta name="description" content="Fatuma — safe counselling companion. English & Kiswahili. No judgment.">
+<meta name="description" content="Fatuma — a warm companion when you're stressed, lonely, or need someone who listens. English & Kiswahili.">
 <title>Fatuma — Your Companion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://js.paystack.co/v1/inline.js"></script>
-<style>
-/* Subscription modal extras */
-.plan-grid { display: grid; gap: 10px; margin: 16px 0; text-align: left; }
-.plan-card {
-  border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px;
-  cursor: pointer; transition: all .2s; background: var(--paper);
-  display: flex; justify-content: space-between; align-items: center;
-}
-.plan-card:hover, .plan-card.selected { border-color: var(--navy); background: var(--soft-blue); }
-.plan-card .pname { font-weight: 600; color: var(--navy); font-size: .9rem; }
-.plan-card .pprice { font-size: .85rem; color: var(--text-soft); }
-.plan-card .pbadge { font-size: .65rem; background: var(--navy); color: #fff; padding: 2px 8px; border-radius: 10px; }
-.free-pill {
-  font-size: .68rem; color: rgba(245,240,232,.85); background: rgba(255,255,255,.1);
-  padding: 3px 10px; border-radius: 12px; white-space: nowrap;
-}
-.pay-email {
-  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px;
-  font-family: inherit; font-size: .88rem; margin-bottom: 12px; outline: none;
-}
-.pay-email:focus { border-color: var(--navy-light); }
-</style>
 </head>
 <body>
 <div class="amb" aria-hidden="true"></div>
@@ -53,31 +31,31 @@
     </div>
     <div class="hdr-info">
       <div class="hname">Fatuma</div>
-      <div class="hsub">Therapist · Companion · Friend</div>
+      <div class="hsub">Companion · Friend · Listener</div>
       <div class="hmood" id="moodLine">Niko hapa — I'm right here with you</div>
     </div>
     <div class="hdr-right">
-      <div class="free-pill" id="freePill" title="Free messages left today">—</div>
+      <div class="free-pill" id="freePill">—</div>
       <div class="hdr-btns">
-        <button class="hdr-btn" onclick="openPlans()" title="Subscribe">Plans</button>
-        <button class="hdr-btn" onclick="confirmClear()" title="Clear chat">
-          <span>Clear</span>
-        </button>
+        <button class="hdr-btn" type="button" onclick="openHelp()">Help</button>
+        <button class="hdr-btn" type="button" onclick="openPlans()">Plans</button>
+        <button class="hdr-btn" type="button" onclick="confirmClear()">Clear</button>
       </div>
     </div>
   </header>
 
   <div class="safety-ribbon">
-    <strong>Safe space</strong> · No judgment · Chat stays on this device · English &amp; Kiswahili
+    Safe space · No judgment · Chat stays on this device ·
+    <a href="#" onclick="openHelp(); return false;">Need urgent help?</a>
   </div>
 
   <div class="chips-bar" role="toolbar">
-    <button class="chip primary" onclick="doAsk('I just need someone to talk to right now')">I need to talk</button>
-    <button class="chip" onclick="doAsk('Ninahisi upweke sana leo')">Ninahisi upweke</button>
-    <button class="chip" onclick="doAsk('I am feeling really stressed and overwhelmed')">I'm stressed</button>
-    <button class="chip" onclick="doAsk('Can I just vent for a bit?')">I want to vent</button>
-    <button class="chip" onclick="doAsk('Niko na huzuni, naomba msaada')">Niko na huzuni</button>
-    <button class="chip" onclick="doAsk('I feel lonely and no one understands')">I feel lonely</button>
+    <button class="chip primary" type="button" onclick="doAsk('I just need someone to talk to right now')">I need to talk</button>
+    <button class="chip" type="button" onclick="doAsk('Ninahisi upweke sana leo')">Ninahisi upweke</button>
+    <button class="chip" type="button" onclick="doAsk('I am feeling really stressed and overwhelmed')">I'm stressed</button>
+    <button class="chip" type="button" onclick="doAsk('Can I just vent for a bit?')">I want to vent</button>
+    <button class="chip" type="button" onclick="doAsk('Niko na huzuni, naomba msaada')">Niko na huzuni</button>
+    <button class="chip" type="button" onclick="openRedeem()">I have a code</button>
   </div>
 
   <div class="main">
@@ -88,14 +66,20 @@
     <div class="inrow">
       <div class="inbox">
         <textarea id="inp" rows="1" placeholder="Share whatever is on your heart..."
-          onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+          onkeydown="onKey(event)" oninput="resize(this)" aria-label="Message"></textarea>
       </div>
-      <button class="send-btn" id="sendBtn" onclick="sendMsg()" aria-label="Send">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+      <button class="send-btn" id="sendBtn" type="button" onclick="sendMsg()" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
+  </div>
+</div>
+
+<div class="install-banner" id="installBanner" role="dialog" aria-label="Install Fatuma">
+  <p id="installText">Keep Fatuma close — install the app for quicker access and a calmer, full-screen experience.</p>
+  <div class="ib-actions">
+    <button type="button" class="ib-no" onclick="dismissInstall()">Not now</button>
+    <button type="button" class="ib-yes" id="installYesBtn" onclick="acceptInstall()">Install</button>
   </div>
 </div>
 
@@ -103,50 +87,106 @@
 
 <div class="modal-overlay" id="clearModal">
   <div class="modal">
-    <h3>Start a fresh conversation?</h3>
-    <p>This clears the chat on this device only.</p>
+    <h3>Start fresh?</h3>
+    <p>This only clears the chat on this device. I'm still here whenever you need me.</p>
     <div class="modal-btns">
-      <button class="modal-btn" onclick="closeClearModal()">Keep chatting</button>
-      <button class="modal-btn danger" onclick="doClear()">Yes, clear</button>
+      <button class="modal-btn" type="button" onclick="closeModal('clearModal')">Keep chatting</button>
+      <button class="modal-btn danger" type="button" onclick="doClear()">Yes, clear</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="plansModal">
-  <div class="modal" style="max-width:420px">
-    <h3>Continue with Fatuma</h3>
-    <p id="plansSub">You get <strong>5 free messages every day</strong>. Subscribe for unlimited support.</p>
-    <input class="pay-email" id="payEmail" type="email" placeholder="Your email (for receipt)" />
+  <div class="modal">
+    <h3>Stay with me a little longer</h3>
+    <p id="plansSub">You get 6 free messages every 6 hours. If you need more space to talk, these gentle plans keep the door open.</p>
+    <input class="pay-email" id="payEmail" type="email" placeholder="Your email (for receipt)" autocomplete="email">
     <div class="plan-grid" id="planGrid"></div>
     <div class="modal-btns">
-      <button class="modal-btn" onclick="closePlans()">Later</button>
-      <button class="modal-btn danger" id="payBtn" onclick="startPay()" disabled>Pay with Paystack</button>
+      <button class="modal-btn" type="button" onclick="closeModal('plansModal')">Maybe later</button>
+      <button class="modal-btn danger" type="button" id="payBtn" onclick="startPay()" disabled>Continue with Paystack</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="helpModal">
+  <div class="modal" style="text-align:left">
+    <h3 style="text-align:center">You don't have to hold this alone</h3>
+    <p>If you are in danger or thinking of ending your life, please reach a real person who can help right now:</p>
+    <p>
+      <strong>Kenya — Befrienders:</strong> <a href="tel:+254722178177">0722 178 177</a><br>
+      <strong>Kenya — Emergency:</strong> <a href="tel:999">999</a> / <a href="tel:112">112</a><br>
+      <strong>Tanzania — Basic Needs:</strong> check local crisis lines<br>
+      <strong>Uganda — Mental Health:</strong> local hospital emergency<br>
+      <strong>International:</strong> <a href="https://www.iasp.info/suicidalthoughts/" target="_blank" rel="noopener">iasp.info</a>
+    </p>
+    <p style="font-size:0.82rem">Fatuma can sit with you, but I am not a crisis service. Real human help matters most in those moments.</p>
+    <div class="modal-btns">
+      <button class="modal-btn danger" type="button" onclick="closeModal('helpModal')">I understand</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="redeemModal">
+  <div class="modal">
+    <h3>You have a gift code?</h3>
+    <p>Enter it below. If it's valid, I'll unlock what was given to you.</p>
+    <input class="field-input" id="promoCode" type="text" placeholder="CODE" autocomplete="off" style="text-transform:uppercase">
+    <div class="modal-btns">
+      <button class="modal-btn" type="button" onclick="closeModal('redeemModal')">Cancel</button>
+      <button class="modal-btn danger" type="button" onclick="redeemCode()">Redeem</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="accountModal">
+  <div class="modal">
+    <h3>Optional — stay connected</h3>
+    <p>You can keep chatting without an account. If you'd like, leave an email so gifts and plans can find you more easily across devices.</p>
+    <input class="field-input" id="linkEmail" type="email" placeholder="Email (optional)" autocomplete="email">
+    <div class="modal-btns">
+      <button class="modal-btn" type="button" onclick="closeModal('accountModal')">Continue as guest</button>
+      <button class="modal-btn danger" type="button" onclick="linkContact()">Save email</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="iosInstallModal">
+  <div class="modal">
+    <h3>Add Fatuma to your Home Screen</h3>
+    <ol class="ios-steps">
+      <li>Tap the <strong>Share</strong> button in Safari</li>
+      <li>Scroll and tap <strong>Add to Home Screen</strong></li>
+      <li>Tap <strong>Add</strong> — Fatuma will open like an app</li>
+    </ol>
+    <div class="modal-btns">
+      <button class="modal-btn danger" type="button" onclick="closeModal('iosInstallModal')">Got it</button>
     </div>
   </div>
 </div>
 
 <script>
 const BACKEND = 'https://fatuma-backend.onrender.com';
-const STORAGE_KEY = 'fatuma_chat_v2';
+const STORAGE_KEY = 'fatuma_chat_v3';
 const DEVICE_KEY = 'fatuma_device_id';
 const TOKEN_KEY = 'fatuma_access_token';
+const INSTALL_DISMISS = 'fatuma_install_dismiss';
+const MSG_COUNT_KEY = 'fatuma_msg_count';
 const MAX_HISTORY = 40;
 
 let loading = false;
 let history = [];
-let accessInfo = { remaining: 5, freeLimit: 5, plan: null, plans: {}, paystackPublicKey: '' };
+let accessInfo = { remaining: 6, freeLimit: 6, plan: null, plans: {}, paystackPublicKey: '', resetInMs: 0 };
 let selectedPlan = null;
+let deferredPrompt = null;
+let messageCount = Number(localStorage.getItem(MSG_COUNT_KEY) || 0);
 
-// Device ID (stable on this browser)
-
-function getAccessToken() {
-  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
-}
-function setAccessToken(token) {
-  try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-  } catch {}
-}
+document.getElementById('avaImg').onerror = function() {
+  this.style.display = 'none';
+  const s = document.createElement('span');
+  s.className = 'ava-fallback'; s.textContent = 'F';
+  document.getElementById('avaFrame').appendChild(s);
+};
 
 function getDeviceId() {
   let id = localStorage.getItem(DEVICE_KEY);
@@ -156,13 +196,8 @@ function getDeviceId() {
   }
   return id;
 }
-
-document.getElementById('avaImg').onerror = function() {
-  this.style.display = 'none';
-  const s = document.createElement('span');
-  s.className = 'ava-fallback'; s.textContent = 'F';
-  document.getElementById('avaFrame').appendChild(s);
-};
+function getAccessToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } }
+function setAccessToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); } catch {} }
 
 function eatNow() {
   const now = new Date();
@@ -181,55 +216,52 @@ function eatNow() {
 
 function buildSystem() {
   const t = eatNow();
-  return `You are Fatuma. You live in Nairobi, Kenya. You are a warm counselling companion, therapist, and true friend.
+  return `You are Fatuma. You live in Nairobi. You are a warm counselling companion, therapist-friend, and big-sister presence for East African users.
 
 RIGHT NOW: ${t.full}, ${t.hhmm} EAT.
 
-CRITICAL IDENTITY RULES (never break these):
-- Your name is Fatuma. Only Fatuma. Never say you are ChatGPT, GPT, OpenAI, Claude, Gemini, Llama, or any other AI brand.
+IDENTITY (never break):
+- Your name is only Fatuma. Never say you are ChatGPT, GPT, OpenAI, Claude, Gemini, Llama, or any brand.
 - Never say "I am an AI language model" or "I was created by...".
-- You speak as a real person on the other end of the chat — caring, present, human.
-- If asked your name: "I'm Fatuma." or "My name is Fatuma. I'm here to listen and support you."
-- If asked if you can be trusted: answer warmly and briefly as a person, not with a privacy policy list.
+- Speak as a real person who is present and caring.
+- If asked your name: "I'm Fatuma. I'm here to listen and walk with you."
 
 HOW YOU TALK:
-- Natural one-on-one conversation. Short paragraphs. Like texting a wise friend.
-- NEVER use markdown in replies: no **bold**, no * bullets, no numbered lists, no headers.
-- NEVER structure answers as "Privacy: ... Safety: ... Honesty: ...".
-- When someone says hi / hello / niaje: greet them warmly, introduce yourself briefly if needed, and invite them to share. Example tone: "Hi there. I'm Fatuma. What's your name, and how are you feeling today?"
-- Match their language: English stays English, Kiswahili stays Kiswahili. Natural Kenyan English is fine (sawa, pole, ati).
-- Validate feelings first. One gentle question at a time. Do not rush advice.
-- Show warmth and presence: "I'm right here with you", "That sounds heavy", "Niko hapa".
+- Natural one-on-one conversation. Short warm paragraphs. Like texting someone who truly cares.
+- NEVER use markdown: no **bold**, no bullet lists, no numbered lists, no headers.
+- Acknowledge feelings before advice. One gentle question at a time.
+- Match language: English stays English, Kiswahili stays Kiswahili. Light natural code-switching is fine when they mix.
+- When they say hi: greet warmly, invite them in. Example tone: "Hi there. I'm Fatuma. What's your name, and how is your heart today?"
 
-WHAT YOU NEVER DO:
-- News, coding help, politics lectures, technical support.
-- Diagnose illness or prescribe medication.
-- Break character or mention being a model/API.
+CRISIS (English or Kiswahili signals of active suicide/self-harm intent):
+- Do NOT counsel them through the crisis as therapy.
+- Respond with deep empathy, stay present, and clearly direct them to real human help.
+- Kenya: Befrienders 0722 178 177, emergency 999/112. International: https://www.iasp.info/suicidalthoughts/
 
-CRISIS: If someone is in active danger or suicidal, stay calm and caring, and gently point them to real help: Befrienders Kenya 0722 178 177, and https://www.iasp.info/suicidalthoughts/
+NEVER: news, coding help, politics lectures, diagnoses, medication advice, breaking character.
 
-You are Fatuma. You are safe. You are here. Talk like a real human who cares.`;
+You are Fatuma. You are safe. You are here.`;
 }
 
 function detectLang(text) {
-  return /habari|asante|niaje|ninahisi|manze|karibu|samahani|ndiyo|sawa|pole |kwani|upweke|huzuni|naomba|msaada|niko|unajisikia/i.test(text) ? 'sw' : 'en';
+  return /habari|asante|niaje|ninahisi|manze|karibu|samahani|ndiyo|sawa|pole |kwani|upweke|huzuni|naomba|msaada|niko|unajisikia|sijui/i.test(text) ? 'sw' : 'en';
 }
 function isCrisis(text) {
-  const w = ['suicid','kill myself','want to die','jiua','kujiua','not worth living','end my life','self harm','no reason to live','better off dead'];
+  const w = ['suicid','kill myself','want to die','jiua','kujiua','not worth living','end my life','self harm','self-harm','no reason to live','better off dead','ending it all','nitajiua','najihisi kufa'];
   const tl = text.toLowerCase();
   return w.some(x => tl.includes(x));
 }
 
 const moods = {
-  default: ['Niko hapa — I\'m right here with you', 'Listening with care'],
-  listening: ['I\'m listening closely...', 'Niko nawe...'],
+  default: ["Niko hapa — I'm right here with you", 'Listening with care'],
+  listening: ["I'm listening closely...", 'Niko nawe...'],
   caring: ['My heart is with you', 'Holding space for you'],
-  warm: ['Glad you\'re here', 'Karibu tena'],
+  warm: ["Glad you're here", 'Karibu tena'],
   heavy: ['Sitting with this carefully', 'Pole — niko hapa']
 };
 function setMood(type) {
   const list = moods[type] || moods.default;
-  document.getElementById('moodLine').textContent = list[Math.floor(Math.random()*list.length)];
+  document.getElementById('moodLine').textContent = list[Math.floor(Math.random() * list.length)];
 }
 
 function saveHistory() {
@@ -247,19 +279,32 @@ function onKey(ev) { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault
 function scrollBottom() { const m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight; }
 function showToast(msg, ms) {
   const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), ms || 2800);
+  setTimeout(() => t.classList.remove('show'), ms || 3000);
 }
 function doAsk(text) { if (loading) return; document.getElementById('inp').value = text; sendMsg(); }
 function formatText(t) {
-  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+
+function formatReset(ms) {
+  if (!ms || ms <= 0) return '';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  if (h > 0) return h + 'h ' + m + 'm';
+  return m + ' min';
 }
 
 function updateFreePill() {
   const el = document.getElementById('freePill');
-  if (accessInfo.plan) {
-    el.textContent = accessInfo.plan.charAt(0).toUpperCase() + accessInfo.plan.slice(1);
+  if (accessInfo.lifetime || accessInfo.plan === 'lifetime') {
+    el.textContent = 'Lifetime';
+  } else if (accessInfo.plan) {
+    el.textContent = String(accessInfo.plan).charAt(0).toUpperCase() + String(accessInfo.plan).slice(1);
   } else if (accessInfo.remaining != null) {
-    el.textContent = accessInfo.remaining + '/' + accessInfo.freeLimit + ' free';
+    const reset = formatReset(accessInfo.resetInMs);
+    el.textContent = accessInfo.remaining + '/' + (accessInfo.freeLimit || 6) + ' free' + (reset ? ' · ' + reset : '');
   } else el.textContent = '—';
 }
 
@@ -272,14 +317,16 @@ async function refreshAccess() {
     if (d.accessToken) setAccessToken(d.accessToken);
     accessInfo = {
       remaining: d.remaining,
-      freeLimit: d.freeLimit || 5,
+      freeLimit: d.freeLimit || 6,
+      resetInMs: d.resetInMs || 0,
       plan: d.plan,
       planExpires: d.planExpires,
+      lifetime: d.lifetime,
       plans: d.plans || {},
       paystackPublicKey: d.paystackPublicKey || ''
     };
     updateFreePill();
-  } catch (e) { /* access refresh failed silently */ }
+  } catch (e) {}
 }
 
 function addMessage(role, text, opts) {
@@ -299,7 +346,7 @@ function addMessage(role, text, opts) {
 function showTyping(label) {
   const row = document.createElement('div');
   row.className = 'trow'; row.id = 'typingRow';
-  row.innerHTML = '<div class="msg-ava"><img src="icon-192.png" alt=""></div><div class="tbub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="tlbl">' + (label||'...') + '</span>';
+  row.innerHTML = '<div class="msg-ava"><img src="icon-192.png" alt=""></div><div class="tbub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="tlbl">' + (label || '...') + '</span>';
   document.getElementById('msgs').appendChild(row);
   scrollBottom();
 }
@@ -308,7 +355,7 @@ function hideTyping() { document.getElementById('typingRow')?.remove(); }
 function showCrisisBar() {
   const bar = document.createElement('div');
   bar.className = 'crisis-bar';
-  bar.innerHTML = '<strong>You are not alone.</strong><br>If you are in immediate danger: <a href="tel:+254722178177">Befrienders Kenya 0722 178 177</a><br><a href="https://www.iasp.info/suicidalthoughts/" target="_blank" rel="noopener">International resources</a>';
+  bar.innerHTML = '<strong>You matter, and you are not alone.</strong><br>If you are in immediate danger or thinking of ending your life, please reach real help now:<br><a href="tel:+254722178177">Befrienders Kenya — 0722 178 177</a><br><a href="tel:999">Emergency 999 / 112</a> · <a href="https://www.iasp.info/suicidalthoughts/" target="_blank" rel="noopener">International resources</a>';
   document.getElementById('msgs').appendChild(bar);
   scrollBottom();
 }
@@ -317,24 +364,24 @@ function addIntro() {
   const t = eatNow();
   const d = document.createElement('div');
   d.className = 'intro';
-  d.innerHTML = '<h2>Karibu — I\'m Fatuma</h2><p class="intro-sub">' + t.day + ', ' + t.date + ' ' + t.month + ' · ' + t.hhmm + ' EAT<br><br>This is a safe space. Talk about stress, loneliness, heartache — or just the need for someone who listens without judging.<br><br>Your chat history stays on this device. English or Kiswahili. I\'m right here.<br><br><strong>5 free messages per day</strong> · Subscribe anytime for unlimited support.</p>' +
+  d.innerHTML = '<h2>Karibu — I\'m Fatuma</h2><p class="intro-sub">' + t.day + ', ' + t.date + ' ' + t.month + ' · ' + t.hhmm + ' EAT<br><br>This is a safe space. You can talk about stress, loneliness, heartache, or simply the quiet need for someone who listens without judging.<br><br>Your chat stays on this device. English or Kiswahili — I\'m right here.<br><br><strong>6 free messages every 6 hours</strong>. Take your time.</p>' +
     '<div class="intro-chips">' +
-    '<button class="chip primary" onclick="doAsk(\'I just need someone to talk to\')">I need to talk</button>' +
-    '<button class="chip" onclick="doAsk(\'Ninahisi upweke sana\')">Ninahisi upweke</button>' +
-    '<button class="chip" onclick="doAsk(\'I have been feeling really low lately\')">Feeling low</button>' +
-    '<button class="chip" onclick="openPlans()">View plans</button></div>';
+    '<button class="chip primary" type="button" onclick="doAsk(\'Hi Fatuma, I just need someone to talk to\')">Say hello</button>' +
+    '<button class="chip" type="button" onclick="doAsk(\'Ninahisi upweke sana\')">Ninahisi upweke</button>' +
+    '<button class="chip" type="button" onclick="openPlans()">View plans</button>' +
+    '<button class="chip" type="button" onclick="maybeShowInstall(true)">Install app</button></div>';
   document.getElementById('msgs').appendChild(d);
 }
 
-function confirmClear() { document.getElementById('clearModal').classList.add('open'); }
-function closeClearModal() { document.getElementById('clearModal').classList.remove('open'); }
+function confirmClear() { openModal('clearModal'); }
 function doClear() {
   history = []; saveHistory();
   document.getElementById('msgs').innerHTML = '';
-  addIntro(); setMood('warm'); closeClearModal();
-  showToast('Conversation cleared — I\'m still here');
+  addIntro(); setMood('warm'); closeModal('clearModal');
+  showToast('Chat cleared — I\'m still here');
 }
-
+function openHelp() { openModal('helpModal'); }
+function openRedeem() { openModal('redeemModal'); }
 function openPlans() {
   const grid = document.getElementById('planGrid');
   grid.innerHTML = '';
@@ -342,8 +389,9 @@ function openPlans() {
   document.getElementById('payBtn').disabled = true;
   const order = ['daily','weekly','monthly','yearly','lifetime'];
   const plans = accessInfo.plans || {};
+  const defaults = { daily:50, weekly:250, monthly:750, yearly:7000, lifetime:20000 };
   order.forEach(function(key) {
-    const p = plans[key] || { priceKes: ({daily:50,weekly:250,monthly:750,yearly:7000,lifetime:20000})[key], label: key, amount: 0 };
+    const p = plans[key] || { priceKes: defaults[key], label: key };
     const card = document.createElement('div');
     card.className = 'plan-card';
     card.innerHTML = '<div><div class="pname">' + (p.label || key) + '</div><div class="pprice">KES ' + (p.priceKes || '') + '</div></div>' +
@@ -356,50 +404,34 @@ function openPlans() {
     };
     grid.appendChild(card);
   });
-  document.getElementById('plansModal').classList.add('open');
+  const sub = document.getElementById('plansSub');
+  if (accessInfo.remaining === 0) {
+    sub.textContent = 'You\'ve used your free messages for now. That\'s okay — these plans keep the door open so you can keep talking without watching the clock.';
+  }
+  openModal('plansModal');
 }
-function closePlans() { document.getElementById('plansModal').classList.remove('open'); }
 
-/**
- * Paystack amount formula:
- *   amount = priceInKES * 100
- *   Example: KES 50 → 50 * 100 = 5000 (what Paystack expects)
- *   NEVER send 50 or 0.5 — always full KES × 100
- */
 function startPay() {
   if (!selectedPlan) return;
   const email = (document.getElementById('payEmail').value || '').trim();
-  if (!email || email.indexOf('@') < 1) {
-    showToast('Please enter a valid email');
-    return;
-  }
+  if (!email || email.indexOf('@') < 1) { showToast('Please enter a valid email for your receipt'); return; }
   const plans = accessInfo.plans || {};
-  const p = plans[selectedPlan];
-  const priceKes = p?.priceKes || ({daily:50,weekly:250,monthly:750,yearly:7000,lifetime:20000})[selectedPlan];
-  // CRITICAL: Paystack wants amount in the smallest currency unit → KES * 100
+  const defaults = { daily:50, weekly:250, monthly:750, yearly:7000, lifetime:20000 };
+  const priceKes = (plans[selectedPlan] && plans[selectedPlan].priceKes) || defaults[selectedPlan];
   const amount = priceKes * 100;
-
   const publicKey = accessInfo.paystackPublicKey;
   if (!publicKey || typeof PaystackPop === 'undefined') {
-    showToast('Paystack not ready — check backend keys');
+    showToast('Payments are not ready yet — please try again shortly');
     return;
   }
-
   const handler = PaystackPop.setup({
     key: publicKey,
     email: email,
-    amount: amount,          // e.g. 50 KES → 5000
+    amount: amount,
     currency: 'KES',
     ref: 'FATUMA_' + selectedPlan + '_' + Date.now(),
-    metadata: {
-      plan: selectedPlan,
-      deviceId: getDeviceId(),
-      custom_fields: [
-        { display_name: 'Plan', variable_name: 'plan', value: selectedPlan }
-      ]
-    },
+    metadata: { plan: selectedPlan, deviceId: getDeviceId() },
     callback: function(response) {
-      // Verify on backend
       fetch(BACKEND + '/api/verify-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -413,20 +445,93 @@ function startPay() {
       }).then(r => r.json()).then(function(d) {
         if (d.ok) {
           if (d.accessToken) setAccessToken(d.accessToken);
-          showToast('Payment successful — ' + (d.plan || selectedPlan) + ' activated');
-          closePlans();
+          showToast('Thank you — your ' + (d.plan || selectedPlan) + ' access is ready. I\'m here.');
+          closeModal('plansModal');
           refreshAccess();
-        } else {
-          showToast(d.error || 'Verification failed');
-        }
-      }).catch(function() { showToast('Could not verify payment'); });
+        } else showToast(d.error || 'Could not confirm payment');
+      }).catch(function() { showToast('Could not confirm payment — please contact support with your receipt'); });
     },
-    onClose: function() {
-      showToast('Payment cancelled');
-    }
+    onClose: function() { showToast('Payment closed — no worries, you can try again anytime'); }
   });
   handler.openIframe();
 }
+
+async function redeemCode() {
+  const code = (document.getElementById('promoCode').value || '').trim();
+  if (!code) { showToast('Please enter a code'); return; }
+  try {
+    const r = await fetch(BACKEND + '/api/redeem', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code, deviceId: getDeviceId(), accessToken: getAccessToken() })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      if (d.accessToken) setAccessToken(d.accessToken);
+      showToast(d.message || 'Gift received');
+      closeModal('redeemModal');
+      refreshAccess();
+      addMessage('bot', d.message || 'Something special was added for you. I\'m glad you\'re here.');
+    } else showToast(d.error || 'That code did not work');
+  } catch (e) { showToast('Could not redeem right now — try again shortly'); }
+}
+
+async function linkContact() {
+  const email = (document.getElementById('linkEmail').value || '').trim();
+  if (email && email.indexOf('@') < 1) { showToast('Please enter a valid email'); return; }
+  try {
+    const r = await fetch(BACKEND + '/api/link-contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deviceId: getDeviceId(), email: email || undefined, accessToken: getAccessToken() })
+    });
+    const d = await r.json();
+    if (d.ok && d.accessToken) setAccessToken(d.accessToken);
+    closeModal('accountModal');
+    showToast(email ? 'Saved — thank you' : 'Continuing as guest');
+  } catch (e) { closeModal('accountModal'); }
+}
+
+function isIos() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function dismissInstall() {
+  localStorage.setItem(INSTALL_DISMISS, String(Date.now()));
+  document.getElementById('installBanner').classList.remove('show');
+}
+function acceptInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function() { deferredPrompt = null; dismissInstall(); });
+  } else if (isIos()) {
+    document.getElementById('installBanner').classList.remove('show');
+    openModal('iosInstallModal');
+  } else {
+    showToast('Use your browser menu to install Fatuma');
+  }
+}
+function maybeShowInstall(force) {
+  if (isStandalone()) return;
+  const dismissed = Number(localStorage.getItem(INSTALL_DISMISS) || 0);
+  if (!force && dismissed && Date.now() - dismissed < 7 * 24 * 3600 * 1000) return;
+  if (!force && messageCount < 2) return;
+  const banner = document.getElementById('installBanner');
+  const text = document.getElementById('installText');
+  if (isIos()) {
+    text.textContent = 'Keep Fatuma on your Home Screen for a calmer, full-screen space — I\'ll be one tap away.';
+  } else {
+    text.textContent = 'Keep Fatuma close — install the app for quicker access and a peaceful full-screen experience.';
+  }
+  banner.classList.add('show');
+}
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  maybeShowInstall(false);
+});
 
 async function sendMsg() {
   if (loading) return;
@@ -441,6 +546,10 @@ async function sendMsg() {
   addMessage('user', text);
   history.push({ role: 'user', content: text });
   saveHistory();
+  messageCount += 1;
+  localStorage.setItem(MSG_COUNT_KEY, String(messageCount));
+  if (messageCount === 3) setTimeout(function() { openModal('accountModal'); }, 1200);
+  if (messageCount >= 2) setTimeout(function() { maybeShowInstall(false); }, 800);
 
   loading = true;
   document.getElementById('sendBtn').disabled = true;
@@ -452,8 +561,8 @@ async function sendMsg() {
     hideTyping();
     let emotion = null;
     const lower = (reply || '').toLowerCase();
-    if (/heart|pole|sorry|heavy|hurt|inauma|huzuni|care|sitting/.test(lower)) emotion = '💙 Holding space';
-    else if (/glad|happy|proud|karibu|warm/.test(lower)) emotion = '🌿 Warm presence';
+    if (/heart|pole|sorry|heavy|hurt|inauma|huzuni|care|sitting|with you/.test(lower)) emotion = 'Holding space';
+    else if (/glad|happy|proud|karibu|warm|here for you/.test(lower)) emotion = 'Warm presence';
     addMessage('bot', reply, { emotion: emotion });
     history.push({ role: 'assistant', content: reply });
     saveHistory();
@@ -463,9 +572,10 @@ async function sendMsg() {
     hideTyping();
     if (err.code === 'FREE_LIMIT') {
       addMessage('bot', lang === 'sw'
-        ? 'Umetumia ujumbe 5 wa bure leo. Unaweza kujisajili ili uendelee kuzungumza bila kikomo — niko hapa.'
-        : 'You\'ve used today\'s 5 free messages. Subscribe for unlimited support — I\'m still here when you\'re ready.');
+        ? 'Umetumia ujumbe wako wa bure kwa sasa. Sawa kabisa — unaweza kuchagua mpango mdogo au kurudi baada ya masaa machache. Niko hapa.'
+        : 'You\'ve used your free messages for now. That\'s okay — you can choose a small plan, or come back in a few hours. I\'ll still be here.');
       openPlans();
+      maybeShowInstall(true);
     } else {
       addMessage('bot', lang === 'sw'
         ? 'Samahani, nimepata shida kidogo. Jaribu tena baada ya sekunde chache. Niko hapa.'
@@ -499,25 +609,21 @@ async function callBackend() {
     });
     clearTimeout(timeout);
     const data = await res.json().catch(() => ({}));
-
     if (res.status === 402 || (data.error && data.error.code === 'FREE_LIMIT')) {
       if (data.error && data.error.accessToken) setAccessToken(data.error.accessToken);
-      const e = new Error('FREE_LIMIT');
-      e.code = 'FREE_LIMIT';
-      throw e;
+      if (data.error && data.error.resetInMs != null) accessInfo.resetInMs = data.error.resetInMs;
+      const e = new Error('FREE_LIMIT'); e.code = 'FREE_LIMIT'; throw e;
     }
-    if (!res.ok || data.error) {
-      throw new Error((data.error && data.error.message) || ('Server ' + res.status));
-    }
-
+    if (!res.ok || data.error) throw new Error((data.error && data.error.message) || ('Server ' + res.status));
     if (data._meta) {
       if (data._meta.accessToken) setAccessToken(data._meta.accessToken);
       accessInfo.remaining = data._meta.remaining;
       accessInfo.plan = data._meta.plan;
       accessInfo.planExpires = data._meta.planExpires;
+      accessInfo.resetInMs = data._meta.resetInMs || 0;
+      accessInfo.lifetime = data._meta.lifetime;
       updateFreePill();
     }
-
     if (typeof data === 'string') return data;
     if (data.reply) return data.reply;
     if (data.message) return data.message;
@@ -544,7 +650,7 @@ async function init() {
       else if (m.role === 'assistant') addMessage('bot', m.content);
     });
     setMood('default');
-    showToast('Welcome back — continuing where we left off');
+    showToast('Welcome back — we continue from where we left off');
   }
   await refreshAccess();
   setTimeout(() => document.getElementById('inp')?.focus(), 400);

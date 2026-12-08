@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B1D36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fatuma">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="description" content="Fatuma — warm AI companion for Kenya & East Africa. English & Kiswahili.">
+<title>Fatuma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="amb" aria-hidden="true"></div>
+<div class="app" id="app">
+  <header class="hdr">
+    <div class="hdr-top">
+      <div class="ava-wrap">
+        <div class="ava-frame"><img src="icon-192.png" alt="" width="48" height="48" onerror="this.style.display='none'"></div>
+        <div class="ava-online"></div>
+      </div>
+      <div class="hdr-info">
+        <div class="hname" data-i18n="appName">Fatuma</div>
+        <div class="hsub" data-i18n="tagline">Companion · Friend · Listener</div>
+        <div class="hmood" id="moodLine" data-i18n="moodDefault">I'm right here with you</div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="langAuto" class="active" onclick="setLang('auto')">Auto</button>
+        <button type="button" id="langEn" onclick="setLang('en')">EN</button>
+        <button type="button" id="langSw" onclick="setLang('sw')">SW</button>
+      </div>
+    </div>
+    <div class="hdr-actions" role="toolbar" aria-label="Chat actions">
+      <button class="hdr-btn" type="button" onclick="openDrawer()" data-i18n="chats">Chats</button>
+      <button class="hdr-btn" type="button" onclick="openHelp()" data-i18n="help">Help</button>
+      <button class="hdr-btn hdr-btn-clear" type="button" onclick="confirmClear()" data-i18n="clear">Clear</button>
+      <button class="hdr-btn" type="button" onclick="openAccount()">Account</button>
+    </div>
+  </header>
+  <div class="safety-ribbon">
+    <span data-i18n="safeSpace">Safe space · No judgment</span> ·
+    <a href="#" onclick="openHelp();return false;" data-i18n="needUrgentHelp">Need urgent help?</a>
+  </div>
+  <div class="ai-line" data-i18n="aiDisclosure">I'm an AI companion, not a therapist.</div>
+  <div class="chips-bar">
+    <button class="chip primary" type="button" data-i18n="chipTalk" onclick="doAsk(t('chipTalk'))">I need to talk</button>
+    <button class="chip" type="button" data-i18n="chipLonely" onclick="doAsk(lang==='sw'?'Ninahisi upweke sana':'I feel lonely')">I feel lonely</button>
+    <button class="chip" type="button" data-i18n="chipStressed" onclick="doAsk(lang==='sw'?'Niko na stress sana':'I am really stressed')">I'm stressed</button>
+    <button class="chip" type="button" data-i18n="chipSad" onclick="doAsk(lang==='sw'?'Niko na huzuni':'I feel low')">I'm low</button>
+  </div>
+  <div class="main"><div class="msgs" id="msgs" role="log" aria-live="polite"></div></div>
+  <div class="inarea">
+    <div class="inrow">
+      <button type="button" class="plans-pill" id="plansPill" onclick="openPlansSheet()" aria-label="Plans">
+        <span data-i18n="plans">Plans</span> · <span id="pillCount">—</span>
+      </button>
+      <div class="inbox">
+        <textarea id="inp" rows="1" data-i18n-placeholder="placeholder" placeholder="Share whatever is on your heart..."
+          onkeydown="onKey(event)" oninput="resize(this)" aria-label="Message"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn" type="button" onclick="sendMsg()" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="urgent-fab" onclick="openHelp()" data-i18n="needUrgentHelp">Need urgent help?</button>
+
+<div class="sheet-bg" id="sheetBg" onclick="closePlansSheet()"></div>
+<div class="sheet" id="plansSheet" role="dialog" aria-label="Plans">
+  <h3 data-i18n="plans">Plans</h3>
+  <p id="planStatus" style="font-size:.85rem;color:var(--text-soft);margin:8px 0 12px"></p>
+  <div class="plan-grid" id="planGrid"></div>
+  <button type="button" class="modal-btn" style="width:100%;margin-top:8px" onclick="openRedeem()" data-i18n="giftCode">Have a gift code?</button>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-bg" onclick="closeDrawer()"></div>
+  <div class="drawer-panel">
+    <button type="button" class="modal-btn danger" style="width:100%;margin-bottom:12px" onclick="newChat()" data-i18n="newChat">+ New chat</button>
+    <button type="button" class="modal-btn" style="width:100%;margin-bottom:12px" onclick="confirmClear();closeDrawer();" data-i18n="clear">Clear this chat</button>
+    <button type="button" class="modal-btn" style="width:100%;margin-bottom:12px" onclick="openAccount()">Account / Sync</button>
+    <input class="field-input" id="chatSearch" placeholder="Search..." oninput="renderChatList()">
+    <div id="chatList"></div>
+    <p style="font-size:.75rem;color:var(--text-muted);margin-top:12px" data-i18n="chatsOnDevice">Chats stay on this device.</p>
+  </div>
+</div>
+
+
+<div class="install-banner" id="installBanner" role="dialog" aria-label="Install app">
+  <p id="installText">Install Fatuma on your home screen for quick access.</p>
+  <div class="ib-actions">
+    <button type="button" class="ib-no" onclick="dismissInstall()">Not now</button>
+    <button type="button" class="ib-yes" id="installYesBtn" onclick="doInstall()">Install</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="paySuccessModal">
+  <div class="modal" style="text-align:center">
+    <h3 id="paySuccessTitle">Payment successful</h3>
+    <p id="paySuccessBody">Thank you. Your plan is active.</p>
+    <div class="modal-btns">
+      <button class="modal-btn danger" type="button" onclick="closePaySuccess()">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="iosInstallModal">
+  <div class="modal" style="text-align:left">
+    <h3 style="text-align:center">Install Fatuma</h3>
+    <ol class="ios-steps">
+      <li>Tap the <strong>Share</strong> button in Safari</li>
+      <li>Scroll and tap <strong>Add to Home Screen</strong></li>
+      <li>Tap <strong>Add</strong></li>
+    </ol>
+    <div class="modal-btns"><button class="modal-btn danger" type="button" onclick="closeModal('iosInstallModal')">OK</button></div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="accountModal">
+  <div class="modal" style="text-align:left">
+    <h3 style="text-align:center">Sign in to Fatuma</h3>
+    <p style="font-size:.85rem;color:var(--text-soft);margin-bottom:10px">Sign in with Google or email to save chats, plans and gift codes across your devices.</p>
+    <p id="accountStatus" style="font-size:.8rem;color:var(--sage);margin-bottom:8px"></p>
+    <div id="googleBtnWrap" style="display:flex;justify-content:center;margin:10px 0 14px;min-height:44px"></div>
+    <p style="text-align:center;font-size:.75rem;color:var(--text-muted);margin:6px 0">or use email</p>
+    <input class="field-input" id="accountEmail" type="email" placeholder="you@email.com" autocomplete="email">
+    <input class="field-input" id="accountCode" type="text" inputmode="numeric" placeholder="6-digit code from email" style="margin-top:8px;display:none">
+    <div class="modal-btns" style="flex-wrap:wrap;margin-top:10px">
+      <button class="modal-btn" type="button" id="btnRequestCode" onclick="requestAccountCode()">Send code</button>
+      <button class="modal-btn danger" type="button" id="btnVerifyCode" style="display:none" onclick="verifyAccountCode()">Verify</button>
+    </div>
+    <p id="accountHint" style="font-size:.72rem;color:var(--text-muted);margin-top:10px"></p>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-overlay" id="helpModal">
+  <div class="modal" style="text-align:left">
+    <h3 style="text-align:center" data-i18n="needUrgentHelp">Need urgent help?</h3>
+    <p>If you are in danger or thinking of ending your life, please reach a real person now:</p>
+    <p>
+      <strong>Befrienders Kenya</strong> <a href="tel:+254722178177">0722 178 177</a><br>
+      <strong>Emergency</strong> <a href="tel:999">999</a> / <a href="tel:112">112</a><br>
+      <strong>Kenya Red Cross</strong> <a href="tel:1199">1199</a><br>
+      <strong>Childline Kenya</strong> <a href="tel:116">116</a>
+    </p>
+    <p style="font-size:.8rem" data-i18n="aiDisclosure">I'm an AI companion, not a therapist.</p>
+    <div class="modal-btns"><button class="modal-btn danger" type="button" onclick="closeModal('helpModal')">OK</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="clearModal">
+  <div class="modal">
+    <h3>Clear this chat?</h3>
+    <p>Removes messages on this device only.</p>
+    <div class="modal-btns">
+      <button class="modal-btn" type="button" onclick="closeModal('clearModal')">Cancel</button>
+      <button class="modal-btn danger" type="button" onclick="doClear()">Clear</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="redeemModal">
+  <div class="modal" style="text-align:left">
+    <h3 style="text-align:center" data-i18n="giftCode">Gift code</h3>
+    <p style="font-size:.82rem;color:var(--text-soft);margin-bottom:8px">Enter the code you received. You must be signed in.</p>
+    <input class="field-input" id="promoCode" type="text" placeholder="e.g. ENOCH" style="text-transform:uppercase" autocomplete="off">
+    <p id="redeemStatus" style="font-size:.8rem;min-height:1.2em;margin:10px 0 4px;color:var(--text-soft)"></p>
+    <div class="modal-btns">
+      <button class="modal-btn" type="button" onclick="closeModal('redeemModal')">Cancel</button>
+      <button class="modal-btn danger" type="button" id="btnRedeem" onclick="redeemCode()">Redeem</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BACKEND = 'https://fatuma-backend.onrender.com';
+const K = {
+  hist: 'fatuma_v4_histories',
+  active: 'fatuma_v4_active',
+  device: 'fatuma_device_id',
+  token: 'fatuma_access_token',
+  lang: 'fatuma_lang'
+};
+
+let langMode = localStorage.getItem('fatuma_lang_mode') || 'auto';
+let lastDetectedLang = 'en';
+let lang = localStorage.getItem(K.lang) || ((navigator.language || '').startsWith('sw') ? 'sw' : 'en');
+if (langMode === 'auto') {
+  lang = lastDetectedLang || ((navigator.language || '').startsWith('sw') ? 'sw' : 'en');
+}
+let i18n = { en: {}, sw: {} };
+let loading = false;
+let history = [];
+let histories = {};
+let activeId = null;
+let accessInfo = { remaining: 6, freeLimit: 6, plans: [], crisisActive: false };
+let crisisMode = false;
+let sessionPeak = 0;
+let episode = { level: 0, card_shown: false, safety_confirmed: false };
+
+async function loadI18n() {
+  try {
+    const [en, sw] = await Promise.all([
+      fetch('i18n/en.json').then(r => r.json()),
+      fetch('i18n/sw.json').then(r => r.json())
+    ]);
+    i18n.en = en; i18n.sw = sw;
+  } catch {
+    i18n.en = { appName: 'Fatuma', placeholder: 'Share whatever is on your heart...' };
+    i18n.sw = { appName: 'Fatuma', placeholder: 'Andika chochote kilicho moyoni mwako...' };
+  }
+  applyI18n();
+}
+function t(key) {
+  const s = (i18n[lang] && i18n[lang][key]) || (i18n.en && i18n.en[key]) || key;
+  return s;
+}
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (i18n[lang] && i18n[lang][k]) el.textContent = i18n[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.getAttribute('data-i18n-placeholder');
+    if (i18n[lang] && i18n[lang][k]) el.placeholder = i18n[lang][k];
+  });
+  const a = document.getElementById('langAuto');
+  const e = document.getElementById('langEn');
+  const w = document.getElementById('langSw');
+  if (a) a.classList.toggle('active', (typeof langMode !== 'undefined' ? langMode : 'auto') === 'auto');
+  if (e) e.classList.toggle('active', (typeof langMode !== 'undefined' ? langMode : lang) === 'en');
+  if (w) w.classList.toggle('active', (typeof langMode !== 'undefined' ? langMode : lang) === 'sw');
+  document.documentElement.lang = lang === 'sw' ? 'sw' : 'en-KE';
+}
+function setLang(l) {
+  if (l === 'auto') {
+    langMode = 'auto';
+    localStorage.setItem('fatuma_lang_mode', 'auto');
+    lang = lastDetectedLang || ((navigator.language || '').startsWith('sw') ? 'sw' : 'en');
+  } else {
+    langMode = l;
+    lang = l;
+    localStorage.setItem('fatuma_lang_mode', l);
+    localStorage.setItem(K.lang, l);
+  }
+  applyI18n();
+  updatePill();
+  const a = document.getElementById('langAuto');
+  const e = document.getElementById('langEn');
+  const w = document.getElementById('langSw');
+  if (a) a.classList.toggle('active', langMode === 'auto');
+  if (e) e.classList.toggle('active', langMode === 'en');
+  if (w) w.classList.toggle('active', langMode === 'sw');
+}
+
+function getDeviceId() {
+  let id = localStorage.getItem(K.device);
+  if (!id) { id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(K.device, id); }
+  return id;
+}
+function getToken() { return localStorage.getItem(K.token) || ''; }
+function setToken(t) { if (t) localStorage.setItem(K.token, t); }
+
+function loadHistories() {
+  try { histories = JSON.parse(localStorage.getItem(K.hist) || '{}'); } catch { histories = {}; }
+  activeId = localStorage.getItem(K.active);
+  if (!activeId || !histories[activeId]) {
+    activeId = 'c_' + Date.now();
+    histories[activeId] = { id: activeId, title: lang === 'sw' ? 'Mazungumzo · sasa' : 'Chat · now', messages: [], updated: Date.now(), peak: 0 };
+  }
+  history = histories[activeId].messages || [];
+  sessionPeak = histories[activeId].peak || 0;
+}
+function saveHistories() {
+  if (!activeId) return;
+  histories[activeId].messages = history.slice(-80);
+  histories[activeId].updated = Date.now();
+  histories[activeId].peak = sessionPeak;
+  if (!histories[activeId].title || histories[activeId].title.startsWith('Chat') || histories[activeId].title.startsWith('Mazungumzo')) {
+    const d = new Date();
+    histories[activeId].title = (lang === 'sw' ? 'Mazungumzo · ' : 'Chat · ') + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+  try { localStorage.setItem(K.hist, JSON.stringify(histories));
+  // pushHistories from save
+  if (localStorage.getItem('fatuma_account_email')) setTimeout(pushHistories, 800); localStorage.setItem(K.active, activeId); } catch {}
+}
+
+function resize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function onKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+function scrollBottom() { const m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight; }
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+function closeModal(id) {
+  if (id === 'accountModal' && authConfig.requireAccount !== false && !localStorage.getItem('fatuma_account_email')) {
+    showToast(lang === 'sw' ? 'Ingia ili uendelee' : 'Sign in to continue');
+    return;
+  }
+  document.getElementById(id).classList.remove('open');
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function openHelp() { openModal('helpModal'); }
+function confirmClear() { openModal('clearModal'); }
+function doClear() {
+  resetCrisisEpisode();
+  history = []; saveHistories(); document.getElementById('msgs').innerHTML = ''; addIntro(); closeModal('clearModal');
+}
+function openDrawer() { document.getElementById('drawer').classList.add('open'); renderChatList(); }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); }
+function openRedeem() {
+  closePlansSheet();
+  const st = document.getElementById('redeemStatus');
+  if (st) { st.textContent = ''; st.style.color = 'var(--text-soft)'; }
+  const inp = document.getElementById('promoCode');
+  if (inp) inp.value = '';
+  openModal('redeemModal');
+  setTimeout(() => { try { document.getElementById('promoCode').focus(); } catch (_) {} }, 200);
+}
+
+function updatePill() {
+  const el = document.getElementById('pillCount');
+  const status = document.getElementById('planStatus');
+  if (accessInfo.lifetime || accessInfo.plan === 'lifetime') {
+    el.textContent = 'Lifetime';
+    if (status) status.textContent = 'Lifetime access';
+  } else if (accessInfo.plan) {
+    el.textContent = accessInfo.plan;
+    if (status) status.textContent = 'Plan: ' + accessInfo.plan;
+  } else {
+    const n = accessInfo.remaining != null ? accessInfo.remaining : '—';
+    el.textContent = n + ' left';
+    if (status) {
+      const h = Math.floor((accessInfo.resetInMs || 0) / 3600000);
+      const m = Math.floor(((accessInfo.resetInMs || 0) % 3600000) / 60000);
+      status.textContent = t('freeStatus').replace('{used}', (accessInfo.freeLimit || 6) - (n === '—' ? 0 : n)).replace('{limit}', accessInfo.freeLimit || 6).replace('{reset}', h + 'h ' + m + 'm');
+    }
+  }
+  document.getElementById('plansPill').style.display = crisisMode ? 'none' : '';
+}
+
+async function refreshAccess() {
+  try {
+    const r = await fetch(BACKEND + '/api/access?deviceId=' + encodeURIComponent(getDeviceId()) + '&accessToken=' + encodeURIComponent(getToken()));
+    const d = await r.json();
+    if (d.accessToken) setToken(d.accessToken);
+    accessInfo = {
+      remaining: d.remaining, freeLimit: d.freeLimit || 6, resetInMs: d.resetInMs || 0,
+      plan: d.plan, lifetime: d.lifetime, plans: d.plans || [], paystackPublicKey: d.paystackPublicKey,
+      crisisActive: d.crisisActive, sessionPeakLevel: d.sessionPeakLevel || 0
+    };
+    if (d.sessionPeakLevel) sessionPeak = Math.max(sessionPeak, d.sessionPeakLevel);
+    crisisMode = !!d.crisisActive;
+    updatePill();
+  } catch {}
+}
+
+function formatText(t) {
+  let s = String(t || '');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+  s = s.replace(/__([^_]+)/g, '$1');
+  s = s.replace(/\*([^*]+)\*/g, '$1');
+  s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s = s.replace(/\n/g, '<br>');
+  return s;
+}
+
+function addMessage(role, text, opts) {
+  opts = opts || {};
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+  let ava = role === 'bot' ? '<div class="msg-ava"><img src="icon-192.png" alt=""></div>' : '';
+  if (opts.crisis) {
+    row.innerHTML = ava + '<div><div class="crisis-card">' + formatText(text) +
+      (opts.helplines ? '<div style="margin-top:10px">' + opts.helplines.map(h =>
+        '<a class="tel-btn" href="tel:' + h.tel + '">' + h.name + ' · ' + h.display + '</a>'
+      ).join('') : '') +
+      '</div></div>';
+  } else {
+    row.innerHTML = ava + '<div><div class="bubble">' + formatText(text) + '</div></div>';
+  }
+  if (opts && opts.helpChip) appendHelpChip(row, opts.helplines);
+  document.getElementById('msgs').appendChild(row);
+  // scroll to start of new message
+  row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showTyping() {
+  const row = document.createElement('div');
+  row.className = 'trow'; row.id = 'typingRow';
+  row.innerHTML = '<div class="msg-ava"><img src="icon-192.png" alt=""></div><div class="tbub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  document.getElementById('msgs').appendChild(row); scrollBottom();
+}
+function hideTyping() { document.getElementById('typingRow')?.remove(); }
+
+function addIntro() {
+  const d = document.createElement('div');
+  d.className = 'intro';
+  d.innerHTML = '<h2>' + t('welcomeTitle') + '</h2><p class="intro-sub">' + t('welcomeBody') + '<br><br><span style="opacity:.8">' + t('aiDisclosure') + '</span></p>';
+  document.getElementById('msgs').appendChild(d);
+}
+
+function doAsk(text) {
+  if (loading) return;
+  document.getElementById('inp').value = text;
+  sendMsg();
+}
+
+function openPlansSheet() {
+  if (crisisMode) return;
+  const grid = document.getElementById('planGrid');
+  grid.innerHTML = '';
+  const plans = accessInfo.plans || [];
+  plans.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'plan-card';
+    const name = lang === 'sw' ? (p.name_sw || p.name_en) : (p.name_en || p.id);
+    card.innerHTML = '<div><div class="pname">' + name + (p.bestValue ? ' ★' : '') + '</div><div class="pprice">KES ' + p.priceKes +
+      (p.messages ? ' · ' + p.messages + ' msgs' : '') + (p.lifetime ? ' · lifetime' : '') + '</div></div>';
+    card.onclick = () => startPay(p.id);
+    grid.appendChild(card);
+  });
+  document.getElementById('sheetBg').classList.add('open');
+  document.getElementById('plansSheet').classList.add('open');
+  updatePill();
+}
+function closePlansSheet() {
+  document.getElementById('sheetBg').classList.remove('open');
+  document.getElementById('plansSheet').classList.remove('open');
+}
+
+async function startPay(planId) {
+  const email = prompt(lang === 'sw' ? 'Barua pepe (risiti):' : 'Email for receipt:') || '';
+  if (!email.includes('@')) { showToast('Email required for Paystack'); return; }
+  closePlansSheet();
+  try {
+    const r = await fetch(BACKEND + '/api/paystack/initialize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan_id: planId, email, deviceId: getDeviceId(), accessToken: getToken() })
+    });
+    const d = await r.json();
+    if (!d.ok && !d.access_code && !d.authorization_url) { showToast(d.error || 'Payment init failed'); return; }
+    if (typeof PaystackPop !== 'undefined' && (d.access_code || d.reference)) {
+      const handler = PaystackPop.setup({
+        key: d.publicKey || accessInfo.paystackPublicKey,
+        email,
+        amount: d.amount,
+        currency: 'KES',
+        ref: d.reference,
+        callback: function(resp) {
+          verifyAndFinishPay(resp.reference || d.reference);
+        },
+        onClose: function() {
+          // User closed popup — still try verify in case payment completed
+          if (d.reference) {
+            setTimeout(function(){ verifyAndFinishPay(d.reference, true); }, 800);
+          }
+        }
+      });
+      handler.openIframe();
+    } else if (d.authorization_url) {
+      sessionStorage.setItem('fatuma_pending_ref', d.reference || '');
+      window.location.href = d.authorization_url;
+    }
+  } catch (e) { showToast('Payment error'); }
+}
+
+async function verifyAndFinishPay(reference, silent) {
+  if (!reference) return;
+  try {
+    const x = await fetch(BACKEND + '/api/paystack/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reference: reference, deviceId: getDeviceId(), accessToken: getToken() })
+    });
+    const v = await x.json();
+    if (v.ok || v.accessToken) {
+      if (v.accessToken) setToken(v.accessToken);
+      closePlansSheet();
+      await refreshAccess();
+      const title = lang === 'sw' ? 'Malipo yamefaulu' : 'Payment successful';
+      const body = lang === 'sw'
+        ? 'Asante. Mpango wako sasa unafanya kazi. Unaweza kuendelea kuzungumza.'
+        : 'Thank you. Your plan is now active. You can continue chatting.';
+      document.getElementById('paySuccessTitle').textContent = title;
+      document.getElementById('paySuccessBody').textContent = body;
+      openModal('paySuccessModal');
+      sessionStorage.removeItem('fatuma_pending_ref');
+    } else if (!silent) {
+      showToast(v.error || (lang === 'sw' ? 'Malipo hayajakamilika' : 'Payment not completed'));
+    }
+  } catch (e) {
+    if (!silent) showToast('Could not confirm payment');
+  }
+}
+
+function closePaySuccess() {
+  closeModal('paySuccessModal');
+  // Return focus to chat (home state)
+  try { document.getElementById('inp').focus(); } catch (_) {}
+}
+
+/* ── PWA Install ── */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('fatuma_install_dismissed')) {
+    const b = document.getElementById('installBanner');
+    if (b) {
+      document.getElementById('installText').textContent = lang === 'sw'
+        ? 'Sakinisha Fatuma kwenye skrini yako kwa ufikiaji wa haraka.'
+        : 'Install Fatuma on your home screen for quick access.';
+      b.classList.add('show');
+    }
+  }
+});
+function dismissInstall() {
+  const b = document.getElementById('installBanner');
+  if (b) b.classList.remove('show');
+  localStorage.setItem('fatuma_install_dismissed', '1');
+}
+async function doInstall() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) {
+    dismissInstall();
+    openModal('iosInstallModal');
+    return;
+  }
+  if (!deferredPrompt) {
+    showToast(lang === 'sw' ? 'Tumia menyu ya kivinjari → Sakinisha programu' : 'Use browser menu → Install app');
+    return;
+  }
+  deferredPrompt.prompt();
+  try {
+    const choice = await deferredPrompt.userChoice;
+    if (choice && choice.outcome === 'accepted') dismissInstall();
+  } catch (_) {}
+  deferredPrompt = null;
+}
+// Show iOS hint if standalone not installed
+(function checkIOSInstall() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isIOS && !standalone && !localStorage.getItem('fatuma_install_dismissed')) {
+    setTimeout(() => {
+      const b = document.getElementById('installBanner');
+      if (b) {
+        document.getElementById('installText').textContent = lang === 'sw'
+          ? 'Ongeza Fatuma kwenye Skrini ya Nyumbani (Share → Add to Home Screen).'
+          : 'Add Fatuma to your Home Screen (Share → Add to Home Screen).';
+        b.classList.add('show');
+      }
+    }, 2500);
+  }
+})();
+// Resume after redirect payment
+(function resumePay() {
+  const ref = sessionStorage.getItem('fatuma_pending_ref');
+  if (ref) verifyAndFinishPay(ref, true);
+  const params = new URLSearchParams(location.search);
+  const tr = params.get('trxref') || params.get('reference');
+  if (tr) {
+    history.replaceState({}, '', location.pathname);
+    verifyAndFinishPay(tr, false);
+  }
+})();
+
+async function redeemCode() {
+  const status = document.getElementById('redeemStatus');
+  const btn = document.getElementById('btnRedeem');
+  const setStatus = (msg, ok) => {
+    if (status) {
+      status.textContent = msg || '';
+      status.style.color = ok === true ? 'var(--sage)' : (ok === false ? '#c46b6b' : 'var(--text-soft)');
+    }
+    showToast(msg);
+  };
+  if (!localStorage.getItem('fatuma_account_email')) {
+    setStatus(lang === 'sw' ? 'Ingia kwanza kabla ya kutumia code' : 'Please sign in before redeeming a code', false);
+    openAccount(true);
+    return;
+  }
+  const code = (document.getElementById('promoCode').value || '').trim().toUpperCase();
+  if (!code) {
+    setStatus(lang === 'sw' ? 'Weka gift code' : 'Enter a gift code', false);
+    return;
+  }
+  const prev = btn ? btn.textContent : 'Redeem';
+  if (btn) { btn.disabled = true; btn.textContent = lang === 'sw' ? 'Inafanya…' : 'Redeeming…'; }
+  setStatus(lang === 'sw' ? 'Inakaguliwa…' : 'Checking code…', null);
+  try {
+    const r = await fetch(BACKEND + '/api/redeem', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Device-Id': getDeviceId(), 'X-Access-Token': getToken() },
+      body: JSON.stringify({ code, deviceId: getDeviceId(), accessToken: getToken() })
+    });
+    let d = {};
+    try { d = await r.json(); } catch (_) { d = {}; }
+    if (r.ok && d.ok) {
+      if (d.accessToken) setToken(d.accessToken);
+      setStatus(d.message || (lang === 'sw' ? 'Code imekubaliwa' : 'Gift applied successfully'), true);
+      await refreshAccess();
+      setTimeout(() => { closeModal('redeemModal'); if (status) status.textContent = ''; }, 1200);
+    } else {
+      setStatus(d.error || d.message || ('Could not redeem (HTTP ' + r.status + ')'), false);
+    }
+  } catch (e) {
+    setStatus(lang === 'sw' ? 'Hitilafu ya mtandao — jaribu tena' : 'Network error — try again', false);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = prev; }
+  }
+}
+
+function resetCrisisEpisode() {
+  episode = { level: 0, card_shown: false, safety_confirmed: false };
+  crisisMode = false;
+  sessionPeak = 0;
+  if (activeId && histories[activeId]) histories[activeId].peak = 0;
+  // Tell server to clear episode in token
+  fetch(BACKEND + '/api/episode/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Device-Id': getDeviceId(), 'X-Access-Token': getToken() },
+    body: JSON.stringify({ deviceId: getDeviceId(), accessToken: getToken() })
+  }).then(r => r.json()).then(d => {
+    if (d._meta && d._meta.accessToken) setToken(d._meta.accessToken);
+  }).catch(() => {});
+}
+
+function newChat() {
+  resetCrisisEpisode();
+  activeId = 'c_' + Date.now();
+  histories[activeId] = { id: activeId, title: lang === 'sw' ? 'Mazungumzo · sasa' : 'Chat · now', messages: [], updated: Date.now(), peak: sessionPeak };
+  history = [];
+  saveHistories();
+  document.getElementById('msgs').innerHTML = '';
+  addIntro();
+  closeDrawer();
+}
+function openChat(id) {
+  if (!histories[id]) return;
+  activeId = id;
+  history = histories[id].messages || [];
+  sessionPeak = histories[id].peak || sessionPeak;
+  saveHistories();
+  document.getElementById('msgs').innerHTML = '';
+  if (!history.length) addIntro();
+  else history.forEach(m => { if (m.role === 'user') addMessage('user', m.content); else addMessage('bot', m.content, { crisis: m.crisis }); });
+  closeDrawer();
+}
+function renderChatList() {
+  const q = (document.getElementById('chatSearch').value || '').toLowerCase();
+  const list = document.getElementById('chatList');
+  list.innerHTML = '';
+  Object.values(histories).sort((a,b) => b.updated - a.updated).forEach(c => {
+    if (q && !(c.title || '').toLowerCase().includes(q)) return;
+    const row = document.createElement('div');
+    row.className = 'chat-row';
+    const preview = (c.messages || []).filter(m => m.role === 'user').slice(-1)[0];
+    row.innerHTML = '<div class="ct">' + (c.title || 'Chat') + '</div><div class="cp">' + (preview ? String(preview.content).slice(0, 60) : '') + '</div>';
+    row.onclick = () => openChat(c.id);
+    list.appendChild(row);
+  });
+}
+
+async function sendMsg() {
+  if (!requireAccount()) return;
+  if (loading) return;
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; resize(inp);
+  addMessage('user', text);
+  history.push({ role: 'user', content: text });
+  saveHistories();
+  loading = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+  try {
+    const res = await fetch(BACKEND + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Device-Id': getDeviceId(), 'X-Access-Token': getToken() },
+      body: JSON.stringify({
+        deviceId: getDeviceId(),
+        accessToken: getToken(),
+        conversationId: activeId,
+        messages: history.slice(-20)
+      })
+    });
+    const data = await res.json();
+    hideTyping();
+    if (res.status === 402 || data.error?.code === 'FREE_LIMIT') {
+      if (data.error?.accessToken) setToken(data.error.accessToken);
+      addMessage('bot', t('limitReached'));
+      if (!crisisMode) openPlansSheet();
+    } else if (data.error) {
+      addMessage('bot', lang === 'sw' ? 'Samahani, jaribu tena kidogo.' : 'Sorry — please try again in a moment.');
+    } else {
+      const reply = (data.content && data.content[0] && data.content[0].text) || data.reply || '';
+      if (data._meta?.accessToken) setToken(data._meta.accessToken);
+      if (data._meta) {
+        accessInfo.remaining = data._meta.remaining;
+        accessInfo.plan = data._meta.plan;
+        accessInfo.lifetime = data._meta.lifetime;
+        accessInfo.resetInMs = data._meta.resetInMs;
+        sessionPeak = Math.max(sessionPeak, data._meta.sessionPeakLevel || 0);
+        crisisMode = !!data._meta.crisisActive || !!data.crisis;
+        updatePill();
+      }
+      if (data.lang && langMode === 'auto') {
+        lastDetectedLang = data.lang === 'sheng' || data.lang === 'mixed' ? 'sw' : data.lang;
+        lang = lastDetectedLang;
+        localStorage.setItem(K.lang, lang);
+      }
+      if (data._meta && data._meta.episode) episode = data._meta.episode;
+      crisisMode = !!(data._meta && data._meta.crisisActive);
+      if (data.showCard && data.crisis) {
+        addMessage('bot', reply, { crisis: true, helplines: data.helplines || [] });
+        history.push({ role: 'assistant', content: reply, crisis: true });
+      } else {
+        addMessage('bot', reply, { helpChip: !!data.helpChip, helplines: data.helplines || [] });
+        history.push({ role: 'assistant', content: reply });
+      }
+      saveHistories();
+    }
+  } catch (e) {
+    hideTyping();
+    addMessage('bot', lang === 'sw' ? 'Nimepata shida ya muunganisho. Jaribu tena.' : 'Connection trouble — please try again.');
+  } finally {
+    loading = false;
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
+
+
+function appendHelpChip(row, helplines) {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'help-chip';
+  chip.textContent = lang === 'sw' ? 'Unahitaji msaada? 📞' : 'Need help? 📞';
+  chip.onclick = () => openHelp();
+  row.appendChild(chip);
+}
+
+
+
+let authConfig = { googleClientId: '', emailEnabled: true, requireAccount: true };
+let accountReady = !!localStorage.getItem('fatuma_account_email');
+
+async function loadAuthConfig() {
+  try {
+    const r = await fetch(BACKEND + '/api/auth/config');
+    authConfig = await r.json();
+  } catch (_) {}
+  renderGoogleButton();
+  if (authConfig.requireAccount !== false && !accountReady) {
+    openAccount(true);
+  }
+}
+
+function renderGoogleButton() {
+  const wrap = document.getElementById('googleBtnWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const cid = (authConfig && authConfig.googleClientId) || '';
+  if (!cid) {
+    // Do not show developer setup messages to users
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'flex';
+
+  function mount() {
+    if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) {
+      return false;
+    }
+    try {
+      google.accounts.id.initialize({
+        client_id: cid,
+        callback: handleGoogleCredential,
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+      wrap.innerHTML = '';
+      google.accounts.id.renderButton(wrap, {
+        theme: 'outline',
+        size: 'large',
+        width: 280,
+        text: 'continue_with',
+        shape: 'pill'
+      });
+      return true;
+    } catch (e) {
+      console.warn('Google button render failed', e);
+      return false;
+    }
+  }
+
+  if (mount()) return;
+  // GIS script still loading — retry briefly, no tech error text for users
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries += 1;
+    if (mount() || tries > 20) clearInterval(timer);
+  }, 250);
+}
+
+async function handleGoogleCredential(resp) {
+  if (!resp || !resp.credential) {
+    showToast(lang === 'sw' ? 'Google imeshindwa' : 'Google sign-in failed');
+    return;
+  }
+  try {
+    showToast(lang === 'sw' ? 'Inathibitisha…' : 'Signing in…');
+    const r = await fetch(BACKEND + '/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: resp.credential, deviceId: getDeviceId(), accessToken: getToken() })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      showToast(d.error || (lang === 'sw' ? 'Google imeshindwa' : 'Google sign-in failed'));
+      return;
+    }
+    if (d.accessToken) setToken(d.accessToken);
+    localStorage.setItem('fatuma_account_email', d.email);
+    accountReady = true;
+    showToast((lang === 'sw' ? 'Umefanikiwa: ' : 'Signed in: ') + d.email);
+    closeModal('accountModal');
+    await pullHistories();
+    await pushHistories();
+    refreshAccess();
+  } catch (e) {
+    showToast(lang === 'sw' ? 'Hitilafu ya mtandao' : 'Network error');
+  }
+}
+
+function requireAccount() {
+  if (authConfig.requireAccount === false) return true;
+  if (localStorage.getItem('fatuma_account_email')) return true;
+  openAccount(true);
+  showToast(lang === 'sw' ? 'Tafadhali ingia au fungua akaunti' : 'Please sign in to continue');
+  return false;
+}
+
+
+function openAccount(forced) {
+  closeDrawer();
+  const email = localStorage.getItem('fatuma_account_email') || '';
+  accountReady = !!email;
+  const st = document.getElementById('accountStatus');
+  if (st) st.textContent = email ? ('Signed in: ' + email) : 'Not signed in yet.';
+  const hint = document.getElementById('accountHint');
+  if (hint) {
+    hint.textContent = forced && !email
+      ? 'Sign in is required to use Fatuma and keep your plan across phones.'
+      : '';
+  }
+  document.getElementById('accountEmail').value = email || '';
+  document.getElementById('accountCode').style.display = 'none';
+  document.getElementById('btnVerifyCode').style.display = 'none';
+  document.getElementById('btnRequestCode').style.display = '';
+  openModal('accountModal');
+  setTimeout(renderGoogleButton, 300);
+}
+async function requestAccountCode() {
+  const email = (document.getElementById('accountEmail').value || '').trim();
+  if (!email.includes('@')) {
+    showToast(lang === 'sw' ? 'Weka barua pepe sahihi' : 'Enter a valid email');
+    return;
+  }
+  const btn = document.getElementById('btnRequestCode');
+  const prev = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = lang === 'sw' ? 'Inatuma…' : 'Sending…'; }
+  try {
+    const r = await fetch(BACKEND + '/api/auth/request-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok && !d.devCode) {
+      showToast(d.message || d.error || (lang === 'sw' ? 'Imeshindwa kutuma code' : 'Could not send code'));
+      return;
+    }
+    document.getElementById('accountCode').style.display = '';
+    document.getElementById('btnVerifyCode').style.display = '';
+    if (d.devCode) {
+      document.getElementById('accountCode').value = d.devCode;
+      showToast(lang === 'sw' ? 'Code ya majaribio imewekwa' : 'Dev code filled — tap Verify');
+    } else {
+      showToast(d.message || (lang === 'sw' ? 'Code imetumwa. Angalia email.' : 'Code sent — check your email'));
+    }
+    const hint = document.getElementById('accountHint');
+    if (hint) hint.textContent = lang === 'sw'
+      ? 'Angalia inbox au spam kwa code ya tarakimu 6.'
+      : 'Check your inbox or spam folder for a 6-digit code.';
+  } catch (e) {
+    showToast(lang === 'sw' ? 'Hitilafu ya mtandao' : 'Network error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = prev || 'Send code'; }
+  }
+}
+async function verifyAccountCode() {
+  const email = (document.getElementById('accountEmail').value || '').trim();
+  const code = (document.getElementById('accountCode').value || '').trim();
+  if (!email || !code) {
+    showToast(lang === 'sw' ? 'Weka email na code' : 'Enter email and code');
+    return;
+  }
+  const btn = document.getElementById('btnVerifyCode');
+  const prev = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = lang === 'sw' ? 'Inathibitisha…' : 'Verifying…'; }
+  try {
+    const r = await fetch(BACKEND + '/api/auth/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Device-Id': getDeviceId(), 'X-Access-Token': getToken() },
+      body: JSON.stringify({ email, code, deviceId: getDeviceId(), accessToken: getToken() })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      showToast(d.error || (lang === 'sw' ? 'Code si sahihi' : 'Invalid code'));
+      return;
+    }
+    if (d.accessToken) setToken(d.accessToken);
+    localStorage.setItem('fatuma_account_email', email);
+    accountReady = true;
+    showToast(lang === 'sw' ? 'Umefanikiwa kuingia' : 'Signed in');
+    await pullHistories();
+    await pushHistories();
+    closeModal('accountModal');
+    renderChatList();
+    refreshAccess();
+  } catch (e) {
+    showToast(lang === 'sw' ? 'Hitilafu ya mtandao' : 'Network error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = prev || 'Verify'; }
+  }
+}
+async function pushHistories() {
+  if (!localStorage.getItem('fatuma_account_email')) return;
+  try {
+    await fetch(BACKEND + '/api/sync/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Device-Id': getDeviceId(), 'X-Access-Token': getToken() },
+      body: JSON.stringify({ deviceId: getDeviceId(), accessToken: getToken(), histories })
+    });
+  } catch (_) {}
+}
+async function pullHistories() {
+  if (!localStorage.getItem('fatuma_account_email')) return;
+  try {
+    const r = await fetch(BACKEND + '/api/sync/pull?deviceId=' + encodeURIComponent(getDeviceId()) + '&accessToken=' + encodeURIComponent(getToken()), {
+      headers: { 'X-Device-Id': getDeviceId(), 'X-Access-Token': getToken() }
+    });
+    const d = await r.json();
+    if (!d.ok || !d.histories) return;
+    const remote = d.histories;
+    for (const [id, chat] of Object.entries(remote)) {
+      const local = histories[id];
+      if (!local || Number(chat.updated || 0) >= Number(local.updated || 0)) {
+        histories[id] = chat;
+      }
+    }
+    saveHistories();
+  } catch (_) {}
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      // Check for updates on load and periodically
+      try { reg.update(); } catch (_) {}
+      setInterval(() => { try { reg.update(); } catch (_) {} }, 60 * 1000);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            // New version ready — activate immediately
+            nw.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+  // When a new SW takes control, reload once to get fresh HTML/CSS/JS
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+}
+
+(async function init() {
+  await loadI18n();
+  loadHistories();
+  if (!history.length) addIntro();
+  else history.forEach(m => {
+    if (m.role === 'user') addMessage('user', m.content);
+    else addMessage('bot', m.content, { crisis: m.crisis });
+  });
+  await refreshAccess();
+})();
+</script>
+</body>
+</html>
